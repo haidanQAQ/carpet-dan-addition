@@ -1,6 +1,8 @@
 package com.haidan.carpetdan.mixin;
 
+import com.haidan.carpetdan.CarpetDanSettings;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,5 +34,41 @@ public class PlayerCommandMixin {
     private static StringArgumentType dan$allowUnicodePlayerNames() {
         LOGGER.info("swapped /player name argument from word() to string() for Unicode names");
         return StringArgumentType.string();
+    }
+
+    /**
+     * fancyFakePlayerName: append "_&lt;team&gt;" to the name used by /player &lt;name&gt; spawn.
+     *
+     * <p>Behaviour ported from Carpet AMS Addition (fancyFakePlayerName); this is a fresh
+     * implementation using a plain redirect instead of MixinExtras.</p>
+     */
+    @Redirect(
+            method = "spawn",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/brigadier/arguments/StringArgumentType;getString(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/lang/String;"
+            )
+    )
+    private static String dan$fancySpawnName(CommandContext<?> context, String name) {
+        return dan$fancyName(context, name);
+    }
+
+    @Redirect(
+            method = "cantSpawn",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/brigadier/arguments/StringArgumentType;getString(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/lang/String;"
+            )
+    )
+    private static String dan$fancyCantSpawnName(CommandContext<?> context, String name) {
+        return dan$fancyName(context, name);
+    }
+
+    private static String dan$fancyName(CommandContext<?> context, String name) {
+        String value = StringArgumentType.getString(context, name);
+        if (!"player".equals(name) || !CarpetDanSettings.fancyFakePlayerNameEnabled()) {
+            return value;
+        }
+        return value + "_" + CarpetDanSettings.fancyFakePlayerTeamName();
     }
 }

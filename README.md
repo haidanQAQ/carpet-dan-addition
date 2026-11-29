@@ -33,7 +33,11 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [villagerneverstoptrading](wiki/Rules.md#villagerneverstoptrading) | Freezes trade uses so offers never lock. |
 | [noBatSpawning](wiki/Rules.md#nobatspawning) | Stops natural bat spawning. |
 | [noAquaticSpawning](wiki/Rules.md#noaquaticspawning) | Stops natural aquatic mob spawning. |
+| [easyMaxLevelBeacon](wiki/Rules.md#easymaxlevelbeacon) | One base block is enough for a level 4 beacon. |
+| [fancyFakePlayerName](wiki/Rules.md#fancyfakeplayername) | Gives fake players a team suffix and a coloured team prefix. |
 
 ## License
 
 MIT
+
+Some rules are behaviour ports of [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (LGPL-3.0 upstream). The implementations in this project are new code for 26.3; credit is noted in each rule section.

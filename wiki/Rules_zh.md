@@ -185,3 +185,34 @@
 /summon minecraft:pig 0 -59 0 3
 /summon minecraft:pig 0 -59 0 {NoAI:1b} 2
 ```
+
+## easyMaxLevelBeacon
+
+信标下面只要有一块信标底座方块，就按完整金字塔的 4 级计算：效果范围最大，副效果槽也解锁。
+
+切换规则后，需要让信标重新计算底座才会生效：重新放置信标，或改动一块底座方块。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`、`false`
+- Categories: `dan`
+
+移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`easyMaxLevelBeacon`）。
+
+## fancyFakePlayerName
+
+用 `/player <名字> spawn` 生成的假人，名字后会加 `_<队伍>`，并加入名为 `<队伍>` 的计分板队伍，队伍前缀是加粗深绿色的 `[<队伍>] `，在 Tab 列表和聊天里容易区分。修改规则后约 1 秒内重新应用；设为 `false` 会关闭并移除插件创建的队伍。
+
+这条规则填的是队伍名，不是布尔开关：`true` 和 `1` 会被拒绝并报错；要关闭请填 `false`，要启用请填 `bot` 这样的队伍名。
+
+- Type: `String`
+- Default: `false`
+- Options: `false`、`bot`、`fake_player`（可填任意队伍名）
+- Categories: `dan`
+
+```text
+/carpet fancyFakePlayerName bot
+/player Steve spawn      # 生成 Steve_bot，并加入 bot 队伍
+```
+
+移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`fancyFakePlayerName`）。

@@ -64,5 +64,13 @@
   "carpet.rule.summoncount.name": "批量生成实体",
   "carpet.rule.summoncount.desc": "给原版 /summon 增加可选的 <count> 参数：/summon <实体> <坐标> [nbt] <数量> 可以一次生成多个实体，并自动去掉 NBT 里的 UUID，避免重复 UUID 报错。",
   "carpet.rule.summoncount.extra.0": "false - 原版 /summon（一次只能生成一个）",
-  "carpet.rule.summoncount.extra.1": "true - 支持 /summon <实体> <坐标> [nbt] <数量>"
+  "carpet.rule.summoncount.extra.1": "true - 支持 /summon <实体> <坐标> [nbt] <数量>",
+  "carpet.rule.easyMaxLevelBeacon.name": "简单满级信标",
+  "carpet.rule.easyMaxLevelBeacon.desc": "信标下面只要有一块信标底座方块，就按完整金字塔的 4 级计算，效果范围和主效果都按满级。移植自 Carpet AMS Addition。",
+  "carpet.rule.easyMaxLevelBeacon.extra.0": "false - 原版金字塔要求",
+  "carpet.rule.easyMaxLevelBeacon.extra.1": "true - 一块底座方块就给 4 级",
+  "carpet.rule.fancyFakePlayerName.name": "假人名字美化",
+  "carpet.rule.fancyFakePlayerName.desc": "用 /player <名字> spawn 生成的假人会在名字后加 _<队伍>，并加入名为 <队伍> 的计分板队伍，队伍前缀为 [<队伍>]。设为 false 关闭。移植自 Carpet AMS Addition。",
+  "carpet.rule.fancyFakePlayerName.extra.0": "false - 保持原名字",
+  "carpet.rule.fancyFakePlayerName.extra.1": "队伍名 - 例如 bot 会得到 name_bot 和 [bot] 前缀"
 }

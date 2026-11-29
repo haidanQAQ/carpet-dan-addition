@@ -185,3 +185,34 @@ Adds an optional `<count>` argument to vanilla `/summon`. `/summon <entity> <pos
 /summon minecraft:pig 0 -59 0 3
 /summon minecraft:pig 0 -59 0 {NoAI:1b} 2
 ```
+
+## easyMaxLevelBeacon
+
+A beacon with at least one block of a beacon base material directly underneath is treated as a complete pyramid and reports level 4: maximum effect range and the secondary effect slot unlocked.
+
+Toggling the rule only affects beacons whose base is recalculated afterwards: replace the beacon or change one block of its base.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
+Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`easyMaxLevelBeacon`).
+
+## fancyFakePlayerName
+
+Fake players spawned with `/player <name> spawn` get the suffix `_<team>` and are added to a scoreboard team named `<team>` with a bold dark green `[<team>] ` prefix, so they are easy to tell apart in tab and chat. Changing the rule re-applies the team within about a second; `false` turns the feature off and removes the team the addon created.
+
+This rule takes a team name, not a switch: `true` and `1` are rejected with an error, use `false` to disable it or a name such as `bot`.
+
+- Type: `String`
+- Default: `false`
+- Options: `false`, `bot`, `fake_player` (any team name is accepted)
+- Categories: `dan`
+
+```text
+/carpet fancyFakePlayerName bot
+/player Steve spawn      # creates Steve_bot in team bot
+```
+
+Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`fancyFakePlayerName`).

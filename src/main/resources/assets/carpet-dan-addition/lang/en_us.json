@@ -64,5 +64,13 @@
   "carpet.rule.summoncount.name": "Summon count",
   "carpet.rule.summoncount.desc": "Adds an optional <count> argument to vanilla /summon: /summon <entity> <pos> [nbt] <count> spawns several entities at once and strips the UUID from the NBT template to avoid duplicate-UUID errors.",
   "carpet.rule.summoncount.extra.0": "false - vanilla /summon (one entity per command)",
-  "carpet.rule.summoncount.extra.1": "true - /summon <entity> <pos> [nbt] <count> is available"
+  "carpet.rule.summoncount.extra.1": "true - /summon <entity> <pos> [nbt] <count> is available",
+  "carpet.rule.easyMaxLevelBeacon.name": "Easy max level beacon",
+  "carpet.rule.easyMaxLevelBeacon.desc": "A beacon with a single block of a beacon base material underneath counts as a complete pyramid and gives level 4. Behaviour ported from Carpet AMS Addition.",
+  "carpet.rule.easyMaxLevelBeacon.extra.0": "false - vanilla pyramid requirements",
+  "carpet.rule.easyMaxLevelBeacon.extra.1": "true - one base block is enough for level 4",
+  "carpet.rule.fancyFakePlayerName.name": "Fancy fake player name",
+  "carpet.rule.fancyFakePlayerName.desc": "Fake players spawned with /player <name> spawn get the suffix _<team> and join a scoreboard team named <team> with a [<team>] prefix. Set to false to disable. Behaviour ported from Carpet AMS Addition.",
+  "carpet.rule.fancyFakePlayerName.extra.0": "false - plain names",
+  "carpet.rule.fancyFakePlayerName.extra.1": "team name - e.g. bot gives name_bot and a [bot] prefix"
 }

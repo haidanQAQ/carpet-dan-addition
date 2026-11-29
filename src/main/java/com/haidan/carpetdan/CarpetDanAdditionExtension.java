@@ -50,6 +50,7 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
     @Override
     public void onTick(net.minecraft.server.MinecraftServer server) {
         SpawnRateControl.tick();
+        FancyFakePlayerName.tick(server);
     }
 
     @Override

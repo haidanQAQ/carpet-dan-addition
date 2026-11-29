@@ -212,6 +212,54 @@ public final class CarpetDanSettings {
     @Rule(categories = {"dan"})
     public static boolean summoncount = false;
 
+    /**
+     * false - vanilla beacon pyramid requirements.
+     * true  - a single block of a beacon base material right under the beacon is enough: the
+     *         beacon always reports level 4 and can be powered with one base block.
+     *
+     * <p>Behaviour ported from Carpet AMS Addition (easyMaxLevelBeacon).</p>
+     */
+    @Rule(categories = {"dan"})
+    public static boolean easyMaxLevelBeacon = false;
+
+    /**
+     * "false" - fake players keep their plain names.
+     * team    - fake players spawned with /player &lt;name&gt; spawn get the suffix "_&lt;team&gt;" and
+     *           are added to a scoreboard team named "&lt;team&gt;" with a "[&lt;team&gt;] " prefix.
+     *           Any non-"false" string is accepted; the listed options are only suggestions.
+     *
+     * <p>Behaviour ported from Carpet AMS Addition (fancyFakePlayerName).</p>
+     */
+    @Rule(
+            categories = {"dan"},
+            options = {"false", "bot", "fake_player"},
+            strict = false,
+            validators = FancyFakePlayerNameValidator.class)
+    public static String fancyFakePlayerName = "false";
+
+    /**
+     * Rejects the boolean-looking values "true"/"1": this rule takes a <em>team name</em>, not a
+     * switch. Typing "true" out of habit would otherwise create a team literally named "true"
+     * and suffix every bot with "_true".
+     */
+    public static final class FancyFakePlayerNameValidator extends Validator<String> {
+        @Override
+        public String validate(CommandSourceStack source, CarpetRule<String> currentRule, String newValue, String string) {
+            if (newValue == null) {
+                return null;
+            }
+            if ("true".equalsIgnoreCase(newValue) || "1".equals(newValue)) {
+                return null;
+            }
+            return newValue;
+        }
+
+        @Override
+        public String description() {
+            return "Use 'false' to disable, or a team name such as 'bot' (not true/1)";
+        }
+    }
+
     public static boolean ignoreOpenWater() {
         return !"false".equalsIgnoreCase(fishingTreasureNoOpenWater);
     }
@@ -274,5 +322,17 @@ public final class CarpetDanSettings {
 
     public static boolean summonCountEnabled() {
         return summoncount;
+    }
+
+    public static boolean easyMaxLevelBeaconEnabled() {
+        return easyMaxLevelBeacon;
+    }
+
+    public static boolean fancyFakePlayerNameEnabled() {
+        return !"false".equalsIgnoreCase(fancyFakePlayerName) && !fancyFakePlayerName.isBlank();
+    }
+
+    public static String fancyFakePlayerTeamName() {
+        return fancyFakePlayerName;
     }
 }
