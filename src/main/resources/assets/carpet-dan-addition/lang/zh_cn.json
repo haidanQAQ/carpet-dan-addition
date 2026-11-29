@@ -60,5 +60,9 @@
   "carpet.rule.mergeTNTdebug.name": "合并 TNT 调试命令",
   "carpet.rule.mergeTNTdebug.desc": "开启 /mergeTNT <x> <y> <z> [n] [m]：生成一枚当量为 n 的点燃 TNT，爆炸次数与 mergeTNT 一致，不依赖 mergeTNT、mergeTNTPro 或 mergeTNTMax。",
   "carpet.rule.mergeTNTdebug.extra.0": "n - TNT 当量，默认 1，无上限",
-  "carpet.rule.mergeTNTdebug.extra.1": "m - 引信 tick 数，默认 80"
+  "carpet.rule.mergeTNTdebug.extra.1": "m - 引信 tick 数，默认 80",
+  "carpet.rule.summoncount.name": "批量生成实体",
+  "carpet.rule.summoncount.desc": "给原版 /summon 增加可选的 <count> 参数：/summon <实体> <坐标> [nbt] <数量> 可以一次生成多个实体，并自动去掉 NBT 里的 UUID，避免重复 UUID 报错。",
+  "carpet.rule.summoncount.extra.0": "false - 原版 /summon（一次只能生成一个）",
+  "carpet.rule.summoncount.extra.1": "true - 支持 /summon <实体> <坐标> [nbt] <数量>"
 }

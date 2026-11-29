@@ -60,5 +60,9 @@
   "carpet.rule.mergeTNTdebug.name": "Merged TNT debug command",
   "carpet.rule.mergeTNTdebug.desc": "Enables /mergeTNT <x> <y> <z> [n] [m]: spawns a primed TNT that explodes n times the way mergeTNT does, without needing mergeTNT, mergeTNTPro or mergeTNTMax.",
   "carpet.rule.mergeTNTdebug.extra.0": "n - TNT equivalents, default 1, no upper limit",
-  "carpet.rule.mergeTNTdebug.extra.1": "m - fuse in ticks, default 80"
+  "carpet.rule.mergeTNTdebug.extra.1": "m - fuse in ticks, default 80",
+  "carpet.rule.summoncount.name": "Summon count",
+  "carpet.rule.summoncount.desc": "Adds an optional <count> argument to vanilla /summon: /summon <entity> <pos> [nbt] <count> spawns several entities at once and strips the UUID from the NBT template to avoid duplicate-UUID errors.",
+  "carpet.rule.summoncount.extra.0": "false - vanilla /summon (one entity per command)",
+  "carpet.rule.summoncount.extra.1": "true - /summon <entity> <pos> [nbt] <count> is available"
 }

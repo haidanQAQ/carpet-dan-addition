@@ -204,6 +204,14 @@ public final class CarpetDanSettings {
     @Rule(categories = {"dan"})
     public static boolean mergeTNTdebug = false;
 
+    /**
+     * false - /summon keeps the vanilla argument lists only.
+     * true  - /summon <entity> <pos> [nbt] <count> spawns <count> entities at once,
+     *         with the UUID field stripped from the template NBT.
+     */
+    @Rule(categories = {"dan"})
+    public static boolean summoncount = false;
+
     public static boolean ignoreOpenWater() {
         return !"false".equalsIgnoreCase(fishingTreasureNoOpenWater);
     }
@@ -262,5 +270,9 @@ public final class CarpetDanSettings {
 
     public static boolean mergeTntDebugEnabled() {
         return mergeTNTdebug;
+    }
+
+    public static boolean summonCountEnabled() {
+        return summoncount;
     }
 }

@@ -171,3 +171,17 @@ Sets Carpet's spawn rate to 0 for `water_creature` (fish, dolphins), `water_ambi
 - Default: `false`
 - Options: `true`, `false`
 - Categories: `dan`
+
+## summoncount
+
+Adds an optional `<count>` argument to vanilla `/summon`. `/summon <entity> <pos> <count>` and `/summon <entity> <pos> <nbt> <count>` spawn `<count>` entities at the given position; the NBT template's `UUID` field is removed so copies do not collide. The vanilla branches are untouched. The count argument is always registered, but using it while the rule is `false` prints a failure message and spawns nothing.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
+```text
+/summon minecraft:pig 0 -59 0 3
+/summon minecraft:pig 0 -59 0 {NoAI:1b} 2
+```

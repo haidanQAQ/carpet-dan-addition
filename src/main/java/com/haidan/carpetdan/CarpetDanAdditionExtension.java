@@ -21,6 +21,7 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         BotMemoCommand.register(dispatcher);
         MergedTntCommand.register(dispatcher);
+        SummonCountCommand.register(dispatcher);
     }
 
     /**

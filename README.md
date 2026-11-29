@@ -23,6 +23,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [crispydeepslate](wiki/Rules.md#crispydeepslate) | Mines deepslate at stone speed. |
 | [TNTdrag](wiki/Rules.md#tntdrag) | Chooses the air drag precision applied to primed TNT. |
 | [mergeTNTdebug](wiki/Rules.md#mergetntdebug) | Adds `/mergeTNT` for spawning TNT with a chosen explosion count. |
+| [summoncount](wiki/Rules.md#summoncount) | Adds an optional `<count>` to vanilla `/summon`. |
 | [botnoclip](wiki/Rules.md#botnoclip) | Stops entities from pushing Carpet fake players. |
 | [botToolSwap](wiki/Rules.md#bottoolswap) | Makes fake players switch to better tools and replace worn ones. |
 | [botmemo](wiki/Rules.md#botmemo) | Adds `/botmemo` to save and restore fake player state. |

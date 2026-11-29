@@ -171,3 +171,17 @@
 - Default: `false`
 - Options: `true`、`false`
 - Categories: `dan`
+
+## summoncount
+
+给原版 `/summon` 增加可选的 `<count>` 参数。`/summon <实体> <坐标> <数量>` 和 `/summon <实体> <坐标> <nbt> <数量>` 会在指定位置一次生成 `<数量>` 个实体；NBT 模板里的 `UUID` 字段会被移除，避免副本之间撞 UUID。原版分支保持不变。规则为 `false` 时命令仍注册，但执行会提示未开启，不会生成实体。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`、`false`
+- Categories: `dan`
+
+```text
+/summon minecraft:pig 0 -59 0 3
+/summon minecraft:pig 0 -59 0 {NoAI:1b} 2
+```
