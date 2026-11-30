@@ -72,5 +72,10 @@
   "carpet.rule.fancyFakePlayerName.name": "Fancy fake player name",
   "carpet.rule.fancyFakePlayerName.desc": "Fake players spawned with /player <name> spawn get the suffix _<team> and join a scoreboard team named <team> with a [<team>] prefix. Set to false to disable. Behaviour ported from Carpet AMS Addition.",
   "carpet.rule.fancyFakePlayerName.extra.0": "false - plain names",
-  "carpet.rule.fancyFakePlayerName.extra.1": "team name - e.g. bot gives name_bot and a [bot] prefix"
+  "carpet.rule.fancyFakePlayerName.extra.1": "team name - e.g. bot gives name_bot and a [bot] prefix",
+  "carpet.rule.usefulgoldencarrot.name": "Useful golden carrot",
+  "carpet.rule.usefulgoldencarrot.desc": "Golden carrots keep their vanilla food values, but can be eaten at full hunger and grant golden-apple effects; a golden carrot can also cure a weakened zombie villager.",
+  "carpet.rule.usefulgoldencarrot.extra.0": "false - vanilla golden carrot",
+  "carpet.rule.usefulgoldencarrot.extra.1": "true - eat at full hunger; Golden Apple effects (Regeneration II 5s, Absorption I 120s); cures weakened zombie villagers",
+  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - eat at full hunger; Enchanted Golden Apple effects (Regeneration II 20s, Absorption IV 120s, Resistance I 300s, Fire Resistance I 300s); still cures zombie villagers"
 }

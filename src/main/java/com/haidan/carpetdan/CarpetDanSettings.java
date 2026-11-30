@@ -335,4 +335,24 @@ public final class CarpetDanSettings {
     public static String fancyFakePlayerTeamName() {
         return fancyFakePlayerName;
     }
+
+    /**
+     * false - vanilla golden carrot.
+     * true  - can be eaten at full hunger, grants the Golden Apple effects and cures weakened
+     *         zombie villagers.
+     * ultra - same, but grants the Enchanted Golden Apple effects.
+     *
+     * <p>The item prototype is never modified: every check reads this field at runtime, so a
+     * {@code /carpet usefulgoldencarrot ...} change takes effect immediately.</p>
+     */
+    @Rule(categories = {"dan"}, options = {"false", "true", "ultra"}, strict = true)
+    public static String usefulgoldencarrot = "false";
+
+    public static boolean usefulGoldenCarrotEnabled() {
+        return !"false".equalsIgnoreCase(usefulgoldencarrot);
+    }
+
+    public static boolean usefulGoldenCarrotUltra() {
+        return "ultra".equalsIgnoreCase(usefulgoldencarrot);
+    }
 }

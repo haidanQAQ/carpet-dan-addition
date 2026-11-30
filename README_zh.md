@@ -32,6 +32,7 @@
 | [villagerneverstoptrading](wiki/Rules_zh.md#villagerneverstoptrading) | 冻结交易已用次数，交易永不锁定。 |
 | [noBatSpawning](wiki/Rules_zh.md#nobatspawning) | 禁止蝙蝠自然生成。 |
 | [noAquaticSpawning](wiki/Rules_zh.md#noaquaticspawning) | 禁止水生生物自然生成。 |
+| [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜，附带金苹果效果；可治疗僵尸村民。 |
 
 ## 许可
 

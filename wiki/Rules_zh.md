@@ -216,3 +216,22 @@
 ```
 
 移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`fancyFakePlayerName`）。
+
+
+## usefulgoldencarrot
+
+- Type: `String`（字符串）
+- Default: `false`
+- Options: `false`、`true`、`ultra`
+- Categories: `dan`
+
+```text
+/carpet usefulgoldencarrot true    # 普通金苹果效果 + 治疗僵尸村民
+/carpet usefulgoldencarrot ultra   # 附魔金苹果效果 + 仍可治疗
+```
+
+- `false`：原版金胡萝卜。
+- `true`：满饱食度也能吃，附加生命恢复 II 5 秒、伤害吸收 I 120 秒；手持金胡萝卜右键带虚弱的僵尸村民可治疗（消耗 1 个）。
+- `ultra`：满饱食度也能吃，附加生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民。
+
+规则在运行时读取，切换后立即生效；只装服务端也能吃到并生效，客户端也装同一 jar 才有完整的进食动画。

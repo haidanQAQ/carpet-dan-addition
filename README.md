@@ -35,6 +35,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [noAquaticSpawning](wiki/Rules.md#noaquaticspawning) | Stops natural aquatic mob spawning. |
 | [easyMaxLevelBeacon](wiki/Rules.md#easymaxlevelbeacon) | One base block is enough for a level 4 beacon. |
 | [fancyFakePlayerName](wiki/Rules.md#fancyfakeplayername) | Gives fake players a team suffix and a coloured team prefix. |
+| [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eat golden carrots at full hunger for golden-apple effects; cures zombie villagers. |
 
 ## License
 

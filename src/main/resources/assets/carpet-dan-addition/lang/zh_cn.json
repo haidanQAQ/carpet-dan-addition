@@ -72,5 +72,10 @@
   "carpet.rule.fancyFakePlayerName.name": "假人名字美化",
   "carpet.rule.fancyFakePlayerName.desc": "用 /player <名字> spawn 生成的假人会在名字后加 _<队伍>，并加入名为 <队伍> 的计分板队伍，队伍前缀为 [<队伍>]。设为 false 关闭。移植自 Carpet AMS Addition。",
   "carpet.rule.fancyFakePlayerName.extra.0": "false - 保持原名字",
-  "carpet.rule.fancyFakePlayerName.extra.1": "队伍名 - 例如 bot 会得到 name_bot 和 [bot] 前缀"
+  "carpet.rule.fancyFakePlayerName.extra.1": "队伍名 - 例如 bot 会得到 name_bot 和 [bot] 前缀",
+  "carpet.rule.usefulgoldencarrot.name": "金胡萝卜增强",
+  "carpet.rule.usefulgoldencarrot.desc": "金胡萝卜可像金苹果一样在满饱食度时食用。true 获得普通金苹果效果并可治疗虚弱的僵尸村民；ultra 获得附魔金苹果效果且仍可治疗。false 保持原版。",
+  "carpet.rule.usefulgoldencarrot.extra.0": "false - 原版金胡萝卜",
+  "carpet.rule.usefulgoldencarrot.extra.1": "true - 满饱食度可食用，获得生命恢复 II 5 秒、伤害吸收 I 120 秒；可治疗带虚弱的僵尸村民",
+  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - 满饱食度可食用，获得生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民"
 }

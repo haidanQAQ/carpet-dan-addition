@@ -216,3 +216,22 @@ This rule takes a team name, not a switch: `true` and `1` are rejected with an e
 ```
 
 Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`fancyFakePlayerName`).
+
+
+## usefulgoldencarrot
+
+- Type: `String`
+- Default: `false`
+- Options: `false`, `true`, `ultra`
+- Categories: `dan`
+
+```text
+/carpet usefulgoldencarrot true    # golden apple effects + cures zombie villagers
+/carpet usefulgoldencarrot ultra   # enchanted golden apple effects + still cures
+```
+
+- `false` — vanilla golden carrot.
+- `true` — eat at full hunger; adds Regeneration II 5s and Absorption I 120s; right-click a weakened zombie villager to cure it (consumes one carrot).
+- `ultra` — eat at full hunger; adds Regeneration II 20s, Absorption IV 120s, Resistance I 300s and Fire Resistance 300s; still cures zombie villagers.
+
+The rule is evaluated at runtime, so switching it in game works immediately. Server-side installation is enough; install the same jar on the client for the eating animation.

@@ -7,6 +7,7 @@
     "BeaconBlockEntityMixin",
     "BlockMixin",
     "CategoryOrderMixin",
+    "ConsumableMixin",
     "DeathChestMixin",
     "EntityPushMixin",
     "EntityPlayerMPFakeMixin",
@@ -21,7 +22,8 @@
     "PlayerListTickMixin",
     "PrimedTntMixin",
     "SuggestionQuotingMixin",
-    "ToolDurabilitySwapMixin"
+    "ToolDurabilitySwapMixin",
+    "ZombieVillagerMixin"
   ],
   "client": [
     "ClientSuggestionQuotingMixin"
