@@ -77,5 +77,18 @@
   "carpet.rule.usefulgoldencarrot.desc": "Golden carrots keep their vanilla food values, but can be eaten at full hunger and grant golden-apple effects; a golden carrot can also cure a weakened zombie villager.",
   "carpet.rule.usefulgoldencarrot.extra.0": "false - vanilla golden carrot",
   "carpet.rule.usefulgoldencarrot.extra.1": "true - eat at full hunger; Golden Apple effects (Regeneration II 5s, Absorption I 120s); cures weakened zombie villagers",
-  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - eat at full hunger; Enchanted Golden Apple effects (Regeneration II 20s, Absorption IV 120s, Resistance I 300s, Fire Resistance I 300s); still cures zombie villagers"
+  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - eat at full hunger; Enchanted Golden Apple effects (Regeneration II 20s, Absorption IV 120s, Resistance I 300s, Fire Resistance I 300s); still cures zombie villagers",
+  "carpet.rule.enhancedWorldEater.name": "Enhanced world eater",
+  "carpet.rule.enhancedWorldEater.desc": "Blocks vanilla makes explosion-proof (obsidian, ancient debris, netherite blocks, reinforced deepslate, enchanting tables, respawn anchors, ender chests and the like) report the configured blast resistance instead, so a normal TNT blast can destroy them. Bedrock, anvils, the end portal frame, the end portal and the end gateway stay explosion-proof. -1 turns the rule off.",
+  "carpet.rule.enhancedWorldEater.extra.0": "-1 - vanilla blast resistances",
+  "carpet.rule.enhancedWorldEater.extra.1": "0 to 16 - blast resistance those blocks report (0 means the blast destroys them outright)",
+  "carpet.rule.leashbreakLength.name": "Leash break length",
+  "carpet.rule.leashbreakLength.desc": "Distance at which a lead snaps. §c0 means the lead never breaks§r. Default 12 (vanilla).",
+  "carpet.rule.leashbreakLength.extra.0": "§c0 - the lead never breaks§r",
+  "carpet.rule.leashbreakLength.extra.1": "12 - vanilla behaviour",
+  "carpet.rule.leashbreakLength.extra.2": "any other non-negative number - snap at that distance",
+  "carpet.rule.leashableFirework.name": "Leashable firework",
+  "carpet.rule.leashableFirework.desc": "Using a firework rocket while gliding no longer drops the leads: vanilla calls dropAllLeashConnections there, which unties every lead the player holds and the lead the player is tied to. false keeps vanilla behaviour.",
+  "carpet.rule.leashableFirework.extra.0": "false - vanilla: firing a rocket mid-glide snaps the leads",
+  "carpet.rule.leashableFirework.extra.1": "true - the leads stay attached, and no lead-break sound is played"
 }

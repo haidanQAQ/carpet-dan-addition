@@ -36,6 +36,9 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [easyMaxLevelBeacon](wiki/Rules.md#easymaxlevelbeacon) | One base block is enough for a level 4 beacon. |
 | [fancyFakePlayerName](wiki/Rules.md#fancyfakeplayername) | Gives fake players a team suffix and a coloured team prefix. |
 | [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eat golden carrots at full hunger for golden-apple effects; cures zombie villagers. |
+| [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of explosion-proof blocks so normal TNT breaks them. |
+| [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the distance at which a lead breaks; `0` never breaks. |
+| [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework rocket is used while gliding. |
 
 ## License
 

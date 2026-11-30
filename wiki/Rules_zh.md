@@ -235,3 +235,51 @@
 - `ultra`：满饱食度也能吃，附加生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民。
 
 规则在运行时读取，切换后立即生效；只装服务端也能吃到并生效，客户端也装同一 jar 才有完整的进食动画。
+
+## enhancedWorldEater
+
+把原版防爆方块的爆炸抗性改成一个更小的值，让普通 TNT 也能炸掉它们。
+
+原版把爆炸抗性 ≥ 17 的方块视为防爆：黑曜石、哭泣的黑曜石、远古残骸、下界合金块、强化深板岩、附魔台、重生锚、末影箱（都是 1200），以及少数在 17~100 之间的方块。开启规则后，这些方块统一改用设定值；设成 `0` 时爆炸会直接摧毁它们本身，所以 `0` 基本等于"TNT 炸掉一切"，除非方块在白名单里。
+
+基岩、三种铁砧、末地传送门框架、末地传送门、末地折跃门永远豁免：炸掉它们会毁掉地图或回程通道。低于阈值的方块完全不碰，所以规则也不会把本来就好炸的方块变得更硬。
+
+只挂了 `Block#getExplosionResistance`。自己重写了该方法的方块（原版楼梯、流体）不受影响；原版里这些方块的抗性都低于阈值，所以实际看不出差别。
+
+- Type: `Double`
+- Default: `-1`
+- Options: `-1`，或 `0` 到 `16` 之间的任意值
+- Categories: `dan`
+
+```text
+/carpet enhancedWorldEater 0.5   # 黑曜石、远古残骸等按接近石头的抗性计算
+/carpet enhancedWorldEater 0     # 爆炸直接摧毁它们（基岩和传送门仍然安全）
+/carpet enhancedWorldEater -1    # 恢复原版
+```
+
+超过 16 的值会被拒绝：那会把受影响范围里抗性较低的那批方块反而改得更硬，正好和规则的目的相反。
+
+每次爆炸都会重新读取该值，切换后立即生效。
+
+移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`enhancedWorldEater`，该规则已从 AMS master 移除）。
+
+## leashableFirework
+
+滑翔中使用烟花火箭时，不再断开拴绳。
+
+原版 `FireworkRocketItem#use` 在玩家处于滑翔状态时会调用 `Entity#dropAllLeashConnections`——也就是烟花即将给滑翔加速的那一刻。这个方法会把手里的拴绳和自己身上拴着的绳子全部放掉，同时播放 `LEAD_BREAK` 音效，所以飞行途中放烟花会把场上的拴绳全扯断。
+
+开启本规则后，这次调用被替换成直接返回 `false`，调用方据此认为"什么都没被放掉"：烟花照常生成并加速，拴绳保持连接，也不再播放断绳音效。
+
+只改动这一处调用。距离过远、用剪刀、生物自己扯断等情况仍然按原版断绳（参见 [`leashbreakLength`](#leashbreaklength)）。
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet leashableFirework true    # 鞘翅飞行时也牵着绳
+/carpet leashableFirework false   # 原版行为
+```
+
+规则在使用烟花时读取，切换后立刻生效；只装服务端即可。

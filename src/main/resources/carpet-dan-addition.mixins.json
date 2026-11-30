@@ -5,6 +5,7 @@
   "mixins": [
     "AbstractVillagerMixin",
     "BeaconBlockEntityMixin",
+    "BlockBlastResistanceMixin",
     "BlockMixin",
     "CategoryOrderMixin",
     "ConsumableMixin",
@@ -13,8 +14,10 @@
     "EntityPlayerMPFakeMixin",
     "FishingHookMixin",
     "FishingHookPredicateMixin",
+    "FireworkRocketUseMixin",
     "ItemStackMixin",
     "ItemEntityToolSwapMixin",
+    "LeashableMixin",
     "LivingEntityBotMixin",
     "MerchantOfferMixin",
     "PlayerCommandMixin",

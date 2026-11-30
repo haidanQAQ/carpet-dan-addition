@@ -355,4 +355,99 @@ public final class CarpetDanSettings {
     public static boolean usefulGoldenCarrotUltra() {
         return "ultra".equalsIgnoreCase(usefulgoldencarrot);
     }
+
+    /**
+     * -1   - vanilla: every block keeps its own blast resistance.
+     * 0-16 - every block whose vanilla blast resistance is 17.0 or higher (obsidian, ancient
+     *        debris, a netherite block, reinforced deepslate, an enchanting table, a respawn
+     *        anchor, an ender chest, ...) reports this resistance instead, so a normal TNT
+     *        blast destroys it. Bedrock, the three anvils, the end portal frame, the end portal
+     *        and the end gateway keep their vanilla resistance, because losing them would break
+     *        the world or the way back.
+     *
+     * <p>Values above 16 are rejected on purpose: they would <em>raise</em> the resistance of
+     * the blocks at the low end of that range, which is the opposite of the rule's job.</p>
+     *
+     * <p>Behaviour ported from Carpet AMS Addition (enhancedWorldEater, removed from AMS
+     * master); this is a fresh implementation for Minecraft 26.3.</p>
+     */
+    @Rule(
+            categories = {"dan"},
+            options = {"-1"},
+            strict = false,
+            validators = EnhancedWorldEaterValidator.class)
+    public static double enhancedWorldEater = -1.0D;
+
+    public static final class EnhancedWorldEaterValidator extends Validator<Double> {
+        @Override
+        public Double validate(CommandSourceStack source, CarpetRule<Double> currentRule, Double newValue, String string) {
+            if (newValue == null) {
+                return null;
+            }
+            if (newValue == -1.0D) {
+                return newValue;
+            }
+            return newValue >= 0.0D && newValue <= 16.0D ? newValue : null;
+        }
+
+        @Override
+        public String description() {
+            return "Must be -1 (off) or a value between 0 and 16";
+        }
+    }
+
+    public static boolean enhancedWorldEaterEnabled() {
+        return enhancedWorldEater != -1.0D;
+    }
+
+    public static float enhancedWorldEaterResistance() {
+        return (float) enhancedWorldEater;
+    }
+
+    /**
+     * Distance (in blocks) at which a lead snaps.
+     *
+     * <p>0 means the lead never breaks, no matter how far the holder and the leashed entity
+     * drift apart. Any positive value replaces vanilla's 12-block snap distance; the 6-block
+     * elastic pull is left untouched.</p>
+     */
+    @Rule(
+            categories = {"dan"},
+            options = {"0", "6", "12", "16", "32"},
+            strict = false,
+            validators = LeashBreakLengthValidator.class)
+    public static int leashbreakLength = 12;
+
+    public static final class LeashBreakLengthValidator extends Validator<Integer> {
+        @Override
+        public Integer validate(CommandSourceStack source, CarpetRule<Integer> currentRule, Integer newValue, String string) {
+            return newValue != null && newValue >= 0 ? newValue : null;
+        }
+
+        @Override
+        public String description() {
+            return "Must be a non-negative integer; 0 means the lead never breaks";
+        }
+    }
+
+    /**
+     * The snap distance the leash code should use. {@link Double#MAX_VALUE} means "never".
+     */
+    public static double leashSnapDistance() {
+        return leashbreakLength <= 0 ? Double.MAX_VALUE : (double) leashbreakLength;
+    }
+
+    /**
+     * false - vanilla: using a firework rocket while gliding calls
+     *         {@code Entity#dropAllLeashConnections}, which drops every lead the player holds
+     *         and also the lead the player is tied to. The leads snap.
+     * true  - that call is skipped: the firework still boosts the player, but nothing is
+     *         dropped and the lead-break sound is not played either.
+     */
+    @Rule(categories = {"dan"})
+    public static boolean leashableFirework = false;
+
+    public static boolean leashableFireworkEnabled() {
+        return leashableFirework;
+    }
 }

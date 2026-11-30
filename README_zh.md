@@ -33,6 +33,9 @@
 | [noBatSpawning](wiki/Rules_zh.md#nobatspawning) | 禁止蝙蝠自然生成。 |
 | [noAquaticSpawning](wiki/Rules_zh.md#noaquaticspawning) | 禁止水生生物自然生成。 |
 | [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜，附带金苹果效果；可治疗僵尸村民。 |
+| [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 降低防爆方块的爆炸抗性，让普通 TNT 能炸掉它们。 |
+| [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；填 `0` 永远不会断。 |
+| [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳。 |
 
 ## 许可
 

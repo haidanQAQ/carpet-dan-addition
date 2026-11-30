@@ -235,3 +235,51 @@ Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Ad
 - `ultra` — eat at full hunger; adds Regeneration II 20s, Absorption IV 120s, Resistance I 300s and Fire Resistance 300s; still cures zombie villagers.
 
 The rule is evaluated at runtime, so switching it in game works immediately. Server-side installation is enough; install the same jar on the client for the eating animation.
+
+## enhancedWorldEater
+
+Blocks that vanilla makes explosion-proof report a different blast resistance, so a normal TNT blast can destroy them.
+
+Vanilla treats a block as explosion-proof once its blast resistance reaches 17. That covers obsidian, crying obsidian, ancient debris, a netherite block, reinforced deepslate, an enchanting table, a respawn anchor and an ender chest (all 1200), plus a few blocks in the 17-100 range. With the rule on, every one of those reports the configured value instead, and since 0 makes a block break outright from the blast itself, `0` reproduces a "TNT destroys everything" world unless the block is exempt.
+
+Bedrock, the three anvils, the end portal frame, the end portal and the end gateway are always exempt: losing them would break the world or the way back. Blocks below the threshold are never touched, so the rule cannot make an easy block harder to blow up either.
+
+Only `Block#getExplosionResistance` is hooked. Blocks that override that method with their own implementation (vanilla stairs, fluids) are not affected; in vanilla every such block is already below the threshold, so nothing observable is missed.
+
+- Type: `Double`
+- Default: `-1`
+- Options: `-1`, or any value from `0` to `16`
+- Categories: `dan`
+
+```text
+/carpet enhancedWorldEater 0.5   # obsidian, ancient debris, ... break like stone-ish blocks
+/carpet enhancedWorldEater 0     # the blast destroys them outright (bedrock and portals still safe)
+/carpet enhancedWorldEater -1    # back to vanilla
+```
+
+Values above 16 are rejected: they would raise the resistance of the blocks at the low end of the affected range, which is the opposite of what the rule is for.
+
+The value is read on every explosion, so switching it in game works immediately.
+
+Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`enhancedWorldEater`, removed from AMS master).
+
+## leashableFirework
+
+Keeps leads attached when a firework rocket is used while gliding.
+
+Vanilla `FireworkRocketItem#use` calls `Entity#dropAllLeashConnections` as soon as the player is fall-flying, i.e. exactly when the rocket is about to boost a glide. That helper drops the leads the player holds *and* the lead the player itself is tied to, so firing a rocket mid-flight snaps every lead in play and plays the `LEAD_BREAK` sound.
+
+With this rule on, the call is replaced by a plain `false`, which the caller reads as "nothing was dropped": the rocket still spawns and boosts the player, the leads stay tied, and no break sound is played.
+
+Only that one call is touched. Leads still break normally from distance (see [`leashbreakLength`](#leashbreaklength)), from shears, from a mob that breaks its own lead, and so on.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet leashableFirework true    # keep the leads while elytra-flying
+/carpet leashableFirework false   # vanilla
+```
+
+The rule is read when the rocket is used, so switching it in game works immediately. Server-side installation is enough.

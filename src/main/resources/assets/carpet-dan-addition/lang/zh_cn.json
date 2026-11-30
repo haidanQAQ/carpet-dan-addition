@@ -77,5 +77,18 @@
   "carpet.rule.usefulgoldencarrot.desc": "金胡萝卜可像金苹果一样在满饱食度时食用。true 获得普通金苹果效果并可治疗虚弱的僵尸村民；ultra 获得附魔金苹果效果且仍可治疗。false 保持原版。",
   "carpet.rule.usefulgoldencarrot.extra.0": "false - 原版金胡萝卜",
   "carpet.rule.usefulgoldencarrot.extra.1": "true - 满饱食度可食用，获得生命恢复 II 5 秒、伤害吸收 I 120 秒；可治疗带虚弱的僵尸村民",
-  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - 满饱食度可食用，获得生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民"
+  "carpet.rule.usefulgoldencarrot.extra.2": "ultra - 满饱食度可食用，获得生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民",
+  "carpet.rule.enhancedWorldEater.name": "强化世界吞噬者",
+  "carpet.rule.enhancedWorldEater.desc": "把原版防爆方块（黑曜石、远古残骸、下界合金块、强化深板岩、附魔台、重生锚、末影箱等，爆炸抗性 17 及以上）的爆炸抗性改成设定值，普通 TNT 就能炸掉它们。基岩、三种铁砧、末地传送门框架、末地传送门和末地折跃门保持原版防爆。-1 关闭。",
+  "carpet.rule.enhancedWorldEater.extra.0": "-1 - 保持原版爆炸抗性",
+  "carpet.rule.enhancedWorldEater.extra.1": "0~16 - 这些方块使用的爆炸抗性（0 时被爆炸直接摧毁）",
+  "carpet.rule.leashbreakLength.name": "拴绳断裂距离",
+  "carpet.rule.leashbreakLength.desc": "拴绳被拉断的距离。§c填 0 表示永远不会断§r。默认 12（与原版一致）。",
+  "carpet.rule.leashbreakLength.extra.0": "§c0 - 拴绳永远不会断§r",
+  "carpet.rule.leashbreakLength.extra.1": "12 - 原版行为",
+  "carpet.rule.leashbreakLength.extra.2": "其他非负整数 - 在该距离拉断",
+  "carpet.rule.leashableFirework.name": "烟花不松绳",
+  "carpet.rule.leashableFirework.desc": "滑翔中使用烟花火箭不再断开拴绳。原版此时会调用 dropAllLeashConnections，把手里的所有拴绳和自己身上的拴绳一起放掉。关闭时保持原版行为。",
+  "carpet.rule.leashableFirework.extra.0": "false - 原版：滑翔中放烟花会断掉拴绳",
+  "carpet.rule.leashableFirework.extra.1": "true - 拴绳保持连接，也不再播放断绳音效"
 }
