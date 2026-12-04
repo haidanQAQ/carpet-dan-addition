@@ -263,6 +263,25 @@
 
 移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`enhancedWorldEater`，该规则已从 AMS master 移除）。
 
+## leashbreakLength
+
+拴绳被拉断的距离（格）。填 `0` 表示绳子在任何距离都不会断。
+
+原版 `Leashable#tickLeash` 用被拴生物与持有者的距离和 `Leashable#leashSnapDistance()`（默认 12）比较，一旦超过就播放 `LEAD_BREAK` 并执行 `leashTooFarBehaviour()`，也就是把绳子放掉。从 6 格开始的弹性拉扯（`leashElasticDistance()`）是另一个阈值，本规则不会改动它。`Leashable#canHaveALeashAttachedTo` 读取的也是同一个断裂距离，所以填 `0` 时超过 12 格也能把绳子拴上去，而不是只能拴 12 格以内。
+
+正数直接替换原版的 12 格断裂距离；`0` 会被映射成 `Double.MAX_VALUE`，绳子在任何距离都不断，而不只是把断裂推迟。负数会被拒绝。该值每 tick 都会重新读取，`/carpet leashbreakLength ...` 切换后立即生效，不需要重启；只需装在服务端。
+
+- Type: `Integer`
+- Default: `12`（原版）
+- Options: `0`、`6`、`12`、`16`、`32`，或其他任意非负整数
+- Categories: `dan`
+
+```text
+/carpet leashbreakLength 0     # 永远不会断
+/carpet leashbreakLength 40    # 超过 40 格才断
+/carpet leashbreakLength 12    # 恢复原版
+```
+
 ## leashableFirework
 
 滑翔中使用烟花火箭时，不再断开拴绳。

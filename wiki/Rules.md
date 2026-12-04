@@ -263,6 +263,33 @@ The value is read on every explosion, so switching it in game works immediately.
 
 Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`enhancedWorldEater`, removed from AMS master).
 
+## leashbreakLength
+
+The distance, in blocks, at which a lead snaps. `0` means the lead never snaps at all.
+
+Vanilla `Leashable#tickLeash` compares the distance between the leashed entity and its holder with
+`Leashable#leashSnapDistance()` (12 by default); once the distance is larger it plays `LEAD_BREAK`
+and runs `leashTooFarBehaviour()`, which drops the lead. The 6-block elastic pull
+(`leashElasticDistance()`) is a separate threshold and is not touched by this rule. The same snap
+distance is also read by `Leashable#canHaveALeashAttachedTo`, so with `0` a lead can be attached at
+any distance instead of only within 12 blocks.
+
+Positive values replace the vanilla 12-block snap distance; `0` is mapped to `Double.MAX_VALUE`, so
+the lead survives any distance rather than merely postponing the snap. Negative values are
+rejected. The value is read on every tick, so `/carpet leashbreakLength ...` takes effect
+immediately and no restart is needed. Server-side installation is enough.
+
+- Type: `Integer`
+- Default: `12` (vanilla)
+- Options: `0`, `6`, `12`, `16`, `32`, or any other non-negative integer
+- Categories: `dan`
+
+```text
+/carpet leashbreakLength 0     # the lead never snaps
+/carpet leashbreakLength 40    # snaps once the entity is more than 40 blocks away
+/carpet leashbreakLength 12    # back to vanilla
+```
+
 ## leashableFirework
 
 Keeps leads attached when a firework rocket is used while gliding.
