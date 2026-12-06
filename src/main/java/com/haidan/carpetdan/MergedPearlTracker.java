@@ -114,11 +114,18 @@ public final class MergedPearlTracker {
         }
 
         Map<PearlKey, ThrownEnderpearl> index = INDEX.computeIfAbsent(level, ignored -> new HashMap<>());
-        PearlKey key = keyOf(pearl);
-        PearlKey previousKey = KEYS.get(pearl);
+        PearlKey previousKey = KEYS.remove(pearl);
         if (previousKey != null) {
             index.remove(previousKey, pearl);
         }
+
+        if (!CarpetDanSettings.mergePearlAllowsSpeed(pearl.getDeltaMovement().length())) {
+            // Below the configured threshold, or merging disabled by -1: leave the pearl
+            // unindexed so it can neither start nor join a merge.
+            return;
+        }
+
+        PearlKey key = keyOf(pearl);
 
         ThrownEnderpearl candidate = index.get(key);
         if (candidate != null && candidate != pearl) {

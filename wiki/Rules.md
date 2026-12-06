@@ -332,9 +332,10 @@ The rule is read on every random tick, so switching it in game works immediately
 
 ## mergePearl
 
-Vanilla ticks every ender pearl separately: each one runs its own gravity, drag, block raycast, entity raycast, chunk-ticket refresh and block effects. With this rule on, pearls in the same dimension whose position and motion are **bit-identical** are merged into one real `ThrownEnderpearl`; that single entity does the flight work, and the merged owners are kept aside.
+Vanilla ticks every ender pearl separately: each one runs its own gravity, drag, block raycast, entity raycast, chunk-ticket refresh and block effects. This rule is a speed threshold in blocks per tick: pearls in the same dimension whose position and motion are **bit-identical** and whose motion length is at least the threshold are merged into one real `ThrownEnderpearl`; that single entity does the flight work, and the merged owners are kept aside.
 
-- Merging is exact. Position and motion are compared with `Double.doubleToLongBits`, with no epsilon, distance or speed tolerance. Ordinary gameplay pearls effectively never merge; only pearl cannons, cached pearls and weak-load setups produce identical copies.
+- `-1` (default) never merges. `0` merges at any speed, including pearls that stand still. A positive value merges only pearls moving at least that fast (inclusive). Raising the value only filters which pearls may merge; it never loosens the exact comparison, and pearls already merged keep their owner lists.
+- Merging is exact. Position and motion are compared with `Double.doubleToLongBits`, with no epsilon or distance tolerance. Ordinary gameplay pearls effectively never merge; only pearl cannons, cached pearls and weak-load setups produce identical copies.
 - The list keeps duplicates. A pearl from A, one from B and another from A merge into three logical members, and two already merged groups merge again by appending both lists.
 - Flight never walks the list. Only the representative pearl is registered with a player (for the vanilla ender-pearl chunk ticket); the list is touched only when merging, when the pearl hits, when an owner dies or logs out, and when the entity is saved or loaded.
 - On a valid hit the vanilla teleport is replayed once per list entry: same `oldPosition()` destination, same `TeleportTransition`, fall-distance reset, impulse-context reset, per-pearl 5% endermite roll, per-pearl `hurtServer(..., 5.0F)` and portal-cooldown handling. The pearl is removed only after every member was processed, and one invalid owner does not block the others.
@@ -343,13 +344,14 @@ Vanilla ticks every ender pearl separately: each one runs its own gravity, drag,
 
 Known difference from vanilla: all owners share the representative pearl's single raycast result, and `EntityTickList` order can make a merged pearl react to a frozen TNT or a minecart slightly differently than separate pearls would.
 
-- Type: `Boolean`
-- Default: `false`
+- Type: `Double` (blocks per tick)
+- Default: `-1.0`
 - Categories: `dan`
 
 ```text
-/carpet mergePearl false   # vanilla: every pearl ticks and raycasts on its own
-/carpet mergePearl true    # identical pearls become one entity; a hit teleports every stored owner
+/carpet mergePearl -1    # never merge (default)
+/carpet mergePearl 0     # merge at any speed, including stationary pearls
+/carpet mergePearl 2.0   # only pearls moving at 2 blocks/tick or faster
 ```
 
-The rule is read when a pearl is indexed and when it hits, so switching it in game works immediately. Turning it off keeps already merged pearls alive: they keep their owner list and still teleport every owner. Server-side installation is enough.
+The value is read when a pearl is indexed, so switching it in game works immediately. Setting it back to `-1` stops new merges but keeps already merged pearls alive: they keep their owner list and still teleport every owner. Negative values other than `-1` are rejected. Server-side installation is enough.

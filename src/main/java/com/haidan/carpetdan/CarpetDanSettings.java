@@ -470,21 +470,51 @@ public final class CarpetDanSettings {
     }
 
     /**
-     * false - vanilla: every thrown ender pearl runs its own physics, block raycast, entity
-     *         raycast and loading-ticket refresh.
-     * true  - ender pearls that are in the same dimension with bit-identical position and motion
-     *         are merged into one real pearl entity. The merged pearl runs the physics once and,
-     *         on a valid hit, replays the vanilla teleport for every stored owner.
+     * Double, blocks per tick - merging threshold for thrown ender pearls.
      *
-     * <p>The comparison is exact (no epsilon or distance tolerance), so ordinary gameplay pearls
-     * almost never merge; this is aimed at pearl cannons and pearl-storage setups where several
-     * pearls are copied with identical position and motion. Turned off at runtime, existing merged
-     * pearls keep their owner lists and still teleport every owner, so no owner is ever dropped.</p>
+     * <p>-1 (default) never merges: every pearl runs its own physics, block raycast, entity
+     * raycast and loading-ticket refresh. 0 merges pearls at any speed, including pearls that
+     * stand still; a positive value merges only pearls whose delta-movement length is at least
+     * that value (inclusive).</p>
+     *
+     * <p>Only pearls in the same dimension with bit-identical position and motion merge (exact
+     * comparison, no epsilon or distance tolerance), so ordinary gameplay pearls almost never
+     * merge; this is aimed at pearl cannons and pearl-storage setups where several pearls are
+     * copied with identical position and motion. The merged pearl runs the physics once and, on
+     * a valid hit, replays the vanilla teleport for every stored owner. Setting the value back to
+     * -1 stops new merges; existing merged pearls keep their owner lists and still teleport every
+     * owner, so no owner is ever dropped.</p>
      */
-    @Rule(categories = {"dan"})
-    public static boolean mergePearl = false;
+    @Rule(
+            categories = {"dan"},
+            options = {"-1"},
+            strict = false,
+            validators = MergePearlValidator.class)
+    public static double mergePearl = -1.0D;
 
     public static boolean mergePearlEnabled() {
-        return mergePearl;
+        return mergePearl >= 0.0D;
+    }
+
+    public static boolean mergePearlAllowsSpeed(double speed) {
+        return mergePearl >= 0.0D && speed >= mergePearl;
+    }
+
+    public static final class MergePearlValidator extends Validator<Double> {
+        @Override
+        public Double validate(CommandSourceStack source, CarpetRule<Double> currentRule, Double newValue, String string) {
+            if (newValue == null) {
+                return null;
+            }
+            if (newValue == -1.0D) {
+                return newValue;
+            }
+            return newValue >= 0.0D ? newValue : null;
+        }
+
+        @Override
+        public String description() {
+            return "Must be -1 (never merge) or a non-negative speed in blocks per tick";
+        }
     }
 }

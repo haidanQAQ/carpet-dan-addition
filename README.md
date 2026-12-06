@@ -40,7 +40,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the distance at which a lead breaks; `0` never breaks. |
 | [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework rocket is used while gliding. |
 | [portalSpawningNoPlayerCheck](wiki/Rules.md#portalspawningnoplayercheck) | Portals can try to spawn zombified piglins with no nearby player; the chunk still has to be loaded and random-ticked. |
-| [mergePearl](wiki/Rules.md#mergepearl) | Merges ender pearls with identical position and motion: one tick and one raycast, every stored owner still teleported. |
+| [mergePearl](wiki/Rules.md#mergepearl) | Merges ender pearls with identical position and motion when their speed is at least n blocks/tick: one tick and one raycast, every stored owner still teleported. -1 never merges, 0 merges any speed. |
 
 ## License
 
