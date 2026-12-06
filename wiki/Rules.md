@@ -310,3 +310,46 @@ Only that one call is touched. Leads still break normally from distance (see [`l
 ```
 
 The rule is read when the rocket is used, so switching it in game works immediately. Server-side installation is enough.
+
+## portalSpawningNoPlayerCheck
+
+Vanilla nether portals roll a zombified piglin spawn in `NetherPortalBlock#randomTick`, and the last of its five conditions is `level.anyPlayerCloseEnoughForSpawning(pos)`. That check has two levels: `DistanceManager#hasPlayersNearby` uses the per-chunk natural-spawn counter (true within 5 chunks, false beyond 8, precise check in between), and `ChunkMap#playerIsCloseEnoughForSpawning` then requires a non-spectator player within 128 blocks horizontally of the chunk centre. Y, line of sight and block cover are ignored.
+
+With this rule on, that one condition is treated as satisfied. The other four conditions, the walk down to the portal bottom, `isValidSpawn` and the space check above stay exactly as they are, so the rule never creates a piglin in a spot vanilla would reject.
+
+**The rule does not load chunks and does not make portals tick.** "No nearby player" also means no `PLAYER_SIMULATION` ticket and no natural-spawn counter updates: a portal in an unloaded chunk, or in a chunk that is loaded but not entity-ticking, still never spawns anything. Load the area with `/forceload` or a portal ticket when you want the rule to matter.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet portalSpawningNoPlayerCheck false   # vanilla: a player within 128 blocks is required
+/carpet portalSpawningNoPlayerCheck true    # loaded + random-ticked is enough to try
+```
+
+The rule is read on every random tick, so switching it in game works immediately. Server-side installation is enough.
+
+## mergePearl
+
+Vanilla ticks every ender pearl separately: each one runs its own gravity, drag, block raycast, entity raycast, chunk-ticket refresh and block effects. With this rule on, pearls in the same dimension whose position and motion are **bit-identical** are merged into one real `ThrownEnderpearl`; that single entity does the flight work, and the merged owners are kept aside.
+
+- Merging is exact. Position and motion are compared with `Double.doubleToLongBits`, with no epsilon, distance or speed tolerance. Ordinary gameplay pearls effectively never merge; only pearl cannons, cached pearls and weak-load setups produce identical copies.
+- The list keeps duplicates. A pearl from A, one from B and another from A merge into three logical members, and two already merged groups merge again by appending both lists.
+- Flight never walks the list. Only the representative pearl is registered with a player (for the vanilla ender-pearl chunk ticket); the list is touched only when merging, when the pearl hits, when an owner dies or logs out, and when the entity is saved or loaded.
+- On a valid hit the vanilla teleport is replayed once per list entry: same `oldPosition()` destination, same `TeleportTransition`, fall-distance reset, impulse-context reset, per-pearl 5% endermite roll, per-pearl `hurtServer(..., 5.0F)` and portal-cooldown handling. The pearl is removed only after every member was processed, and one invalid owner does not block the others.
+- Merged pearls live only in the world save. Their owner list is written into the entity NBT as `CarpetDanMergedOwners`; they are deliberately kept out of playerdata and out of the logout removal, so restarting the server never spawns a duplicate copy.
+- If the representative dies, its entry is removed; if it goes offline, the representative is re-picked from the owners that are still online. The pearl itself is never removed just because one member left.
+
+Known difference from vanilla: all owners share the representative pearl's single raycast result, and `EntityTickList` order can make a merged pearl react to a frozen TNT or a minecart slightly differently than separate pearls would.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet mergePearl false   # vanilla: every pearl ticks and raycasts on its own
+/carpet mergePearl true    # identical pearls become one entity; a hit teleports every stored owner
+```
+
+The rule is read when a pearl is indexed and when it hits, so switching it in game works immediately. Turning it off keeps already merged pearls alive: they keep their owner list and still teleport every owner. Server-side installation is enough.

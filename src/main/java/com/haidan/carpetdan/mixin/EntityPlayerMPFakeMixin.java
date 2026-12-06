@@ -1,14 +1,19 @@
 package com.haidan.carpetdan.mixin;
 
 import com.haidan.carpetdan.CarpetDanSettings;
+import com.haidan.carpetdan.MergedPearlTracker;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -40,5 +45,18 @@ public abstract class EntityPlayerMPFakeMixin {
                 return;
             }
         }
+    }
+
+    /**
+     * Carpet's {@code /player <name> kill} goes through {@code EntityPlayerMPFake.kill(ServerLevel)},
+     * which disconnects the fake player without running {@code die()}. Without this hook a killed
+     * fake player's logical pearls would stay in the merged owner list forever.
+     */
+    @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;)V", at = @At("HEAD"))
+    private void carpetdan$dropMergedPearlMembershipOnKill(ServerLevel level, CallbackInfo ci) {
+        ServerPlayer self = (ServerPlayer) (Object) this;
+        boolean vanish = !self.wonGame
+                && level.getGameRules().get(GameRules.ENDER_PEARLS_VANISH_ON_DEATH);
+        MergedPearlTracker.onOwnerDeath(self, vanish);
     }
 }

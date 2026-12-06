@@ -450,4 +450,41 @@ public final class CarpetDanSettings {
     public static boolean leashableFireworkEnabled() {
         return leashableFirework;
     }
+
+    /**
+     * false - vanilla: a nether portal only rolls its zombified piglin spawn when a player is
+     *         close enough for natural spawning (128 blocks horizontally, spectators excluded).
+     * true  - that last check is skipped. As long as the portal's chunk is loaded and receives
+     *         random ticks, the portal can attempt a spawn; every other condition is unchanged
+     *         (spawn-monsters, difficulty, the nether-portal dimension attribute, the 1/2000
+     *         roll, the block below and the space above).
+     *
+     * <p>The rule does not load chunks and does not make unloaded portals tick, so a portal in
+     * an unloaded or non-entity-ticking chunk still never spawns anything.</p>
+     */
+    @Rule(categories = {"dan"})
+    public static boolean portalSpawningNoPlayerCheck = false;
+
+    public static boolean portalSpawningNoPlayerCheckEnabled() {
+        return portalSpawningNoPlayerCheck;
+    }
+
+    /**
+     * false - vanilla: every thrown ender pearl runs its own physics, block raycast, entity
+     *         raycast and loading-ticket refresh.
+     * true  - ender pearls that are in the same dimension with bit-identical position and motion
+     *         are merged into one real pearl entity. The merged pearl runs the physics once and,
+     *         on a valid hit, replays the vanilla teleport for every stored owner.
+     *
+     * <p>The comparison is exact (no epsilon or distance tolerance), so ordinary gameplay pearls
+     * almost never merge; this is aimed at pearl cannons and pearl-storage setups where several
+     * pearls are copied with identical position and motion. Turned off at runtime, existing merged
+     * pearls keep their owner lists and still teleport every owner, so no owner is ever dropped.</p>
+     */
+    @Rule(categories = {"dan"})
+    public static boolean mergePearl = false;
+
+    public static boolean mergePearlEnabled() {
+        return mergePearl;
+    }
 }

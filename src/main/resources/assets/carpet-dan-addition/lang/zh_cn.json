@@ -90,5 +90,13 @@
   "carpet.rule.leashableFirework.name": "烟花不松绳",
   "carpet.rule.leashableFirework.desc": "滑翔中使用烟花火箭不再断开拴绳。原版此时会调用 dropAllLeashConnections，把手里的所有拴绳和自己身上的拴绳一起放掉。关闭时保持原版行为。",
   "carpet.rule.leashableFirework.extra.0": "false - 原版：滑翔中放烟花会断掉拴绳",
-  "carpet.rule.leashableFirework.extra.1": "true - 拴绳保持连接，也不再播放断绳音效"
+  "carpet.rule.leashableFirework.extra.1": "true - 拴绳保持连接，也不再播放断绳音效",
+  "carpet.rule.portalSpawningNoPlayerCheck.name": "传送门生成无视玩家距离",
+  "carpet.rule.portalSpawningNoPlayerCheck.desc": "下界传送门生成僵尸猪人时不再要求附近有玩家：只要传送门所在区块被加载且获得随机刻，就会尝试生成。其余条件保持原版（允许生成怪物、难度非和平、维度属性、1/2000 掷骰、下方方块与上方空间检查）。§c本规则不加载区块§r，未加载或不刷新的区块里的传送门仍然不会生成。",
+  "carpet.rule.portalSpawningNoPlayerCheck.extra.0": "false - 原版：需要 128 格内有玩家（旁观者除外）",
+  "carpet.rule.portalSpawningNoPlayerCheck.extra.1": "true - 只跳过玩家距离检查；区块已加载且获得随机刻即可尝试",
+  "carpet.rule.mergePearl.name": "末影珍珠合并",
+  "carpet.rule.mergePearl.desc": "把位置和运动完全相同的末影珍珠合并成一颗，共享物理与碰撞计算，同时保留每个 Owner 独立的传送。§c比较是精确的§r：只有位置和运动按位完全相同的珍珠才会合并，普通珍珠不受影响。合并后的珍珠每 tick 只运算一次、只做一次 raycast，命中后按原版流程为每个 Owner 分别传送（坐标、伤害、摔落重置、末影螨判定）。极端情况下可能与原版不同（共享 raycast 结果、EntityTickList 顺序）。§c关闭规则不会丢弃已合并的珍珠§r：它们仍会为所有 Owner 传送。",
+  "carpet.rule.mergePearl.extra.0": "false - 原版：每颗珍珠独立 tick、独立 raycast",
+  "carpet.rule.mergePearl.extra.1": "true - 相同的珍珠合并为一颗实体，命中后为所有 Owner 传送"
 }

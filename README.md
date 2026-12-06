@@ -39,6 +39,8 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata and examples.
 | [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of explosion-proof blocks so normal TNT breaks them. |
 | [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the distance at which a lead breaks; `0` never breaks. |
 | [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework rocket is used while gliding. |
+| [portalSpawningNoPlayerCheck](wiki/Rules.md#portalspawningnoplayercheck) | Portals can try to spawn zombified piglins with no nearby player; the chunk still has to be loaded and random-ticked. |
+| [mergePearl](wiki/Rules.md#mergepearl) | Merges ender pearls with identical position and motion: one tick and one raycast, every stored owner still teleported. |
 
 ## License
 

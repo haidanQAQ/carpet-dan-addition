@@ -302,3 +302,46 @@
 ```
 
 规则在使用烟花时读取，切换后立刻生效；只装服务端即可。
+
+## portalSpawningNoPlayerCheck
+
+原版下界传送门的僵尸猪人生成在 `NetherPortalBlock#randomTick` 里判定，五个条件中最后一个是 `level.anyPlayerCloseEnoughForSpawning(pos)`。这个判断分两级：`DistanceManager#hasPlayersNearby` 先用每区块的自然刷怪计数器快速筛选（5 区块内为真、8 区块外为假、6~8 区块进入精确判断），再由 `ChunkMap#playerIsCloseEnoughForSpawning` 要求目标区块中心 128 格水平范围内有非旁观者玩家；不看 Y、不看视线、不看方块遮挡。
+
+开启本规则后，只把这一条当作成立。前面四条条件、向下找传送门底、`isValidSpawn` 和上方空间检查全部保持原样，所以规则不会在原版不允许的位置生成猪人。
+
+**本规则不加载区块，也不会让传送门 tick。**"附近没有玩家"同时也意味着没有 `PLAYER_SIMULATION` ticket、自然刷怪计数器不更新：区块未加载，或区块已加载但不进行实体 tick 时，传送门仍然不会生成任何东西。想让规则真正起作用，请用 `/forceload` 或传送门 ticket 保持区块加载。
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet portalSpawningNoPlayerCheck false   # 原版：需要 128 格内有玩家
+/carpet portalSpawningNoPlayerCheck true    # 区块已加载且获得随机刻即可尝试
+```
+
+规则在每个随机刻读取，切换后立刻生效；只装服务端即可。
+
+## mergePearl
+
+原版每颗末影珍珠都独立 tick：各自算重力、阻尼、方块 raycast、实体 raycast、刷新区块加载票、执行方块效果。开启本规则后，同一维度且 **位置与速度逐位完全相同** 的珍珠会被合并成一颗真实的 `ThrownEnderpearl`，由这一颗承担飞行运算，合并进来的 Owner 另存一份列表。
+
+- 合并是精确比较：位置与速度用 `Double.doubleToLongBits` 逐位比对，没有 epsilon，也没有距离或速度容差。正常游玩的珍珠几乎不可能满足，只有珍珠炮、珍珠缓存和弱加载蓄力装置才会造出完全重合的副本。
+- 列表保留重复：A、B、A 三颗合并后是三个逻辑成员；两个已合并的组再次合并时，两份列表直接拼接，不会丢成员也不会去重。
+- 飞行期间不遍历列表。只有代表珍珠会注册给某个玩家（用于原版的末影珍珠加载票）；列表只在合并、命中、Owner 死亡或下线、实体保存与读取时才会被处理。
+- 有效命中时按列表逐条重放原版传送：同样用 `oldPosition()` 作落点、同样的 `TeleportTransition`、重置摔落距离与冲量状态、每颗独立 5% 末影螨判定、每颗独立 `hurtServer(..., 5.0F)`、传送门冷却照旧。所有成员处理完才移除代表珍珠；某个 Owner 不合法不会阻止其他人。
+- 合并珍珠只随世界存档保存。Owner 列表写进实体 NBT 的 `CarpetDanMergedOwners`；它们**不会**写进 playerdata，也不会在玩家下线时被移除，所以重启服务器不会刷出重复副本。
+- 代表 Owner 死亡时只移除它对应的成员；代表下线时从仍在线的成员里改选代表。不会因为有成员离开就移除整颗珍珠。
+
+与原版的已知差异：所有 Owner 共享代表珍珠的那一次 raycast 结果；`EntityTickList` 的执行顺序也可能让合并珍珠对冻结 TNT、矿车等实体的反应与分开的珍珠略有不同。
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet mergePearl false   # 原版：每颗珍珠各自 tick、各自 raycast
+/carpet mergePearl true    # 重合珍珠合并成一颗；命中时依次传送列表里的所有 Owner
+```
+
+规则在珍珠入索引和命中时读取，切换后立刻生效。关闭规则不会丢弃已合并的珍珠：它们保留 Owner 列表，仍会传送所有 Owner。只装服务端即可。
