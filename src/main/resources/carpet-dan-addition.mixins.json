@@ -19,6 +19,7 @@
     "ItemEntityToolSwapMixin",
     "LeashableMixin",
     "LivingEntityBotMixin",
+    "LivingEntityOldXpFarmMixin",
     "MerchantOfferMixin",
     "NetherPortalBlockMixin",
     "PlayerCommandMixin",
@@ -31,7 +32,9 @@
     "SuggestionQuotingMixin",
     "ThrownEnderpearlMixin",
     "ToolDurabilitySwapMixin",
-    "ZombieVillagerMixin"
+    "ZombieOldXpFarmMixin",
+    "ZombieVillagerMixin",
+    "ZombifiedPiglinOldXpFarmMixin"
   ],
   "client": [
     "ClientSuggestionQuotingMixin"

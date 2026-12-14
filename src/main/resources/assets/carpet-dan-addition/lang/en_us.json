@@ -99,5 +99,9 @@
   "carpet.rule.mergePearl.desc": "Merges ender pearls with identical positions and motion whose speed is at least this value (blocks per tick), sharing physics and collision calculations while preserving individual owner teleports. §c-1 (default) never merges§r; §c0 merges at any speed§r, including stationary pearls. The comparison is exact: only pearls with bit-identical position and motion merge. The merged pearl runs one tick and one raycast, then replays the vanilla teleport (position, damage, fall reset, endermite roll) for every stored owner. It may behave differently from vanilla in rare cases (shared raycast result, EntityTickList order). Setting the value back to -1 keeps already merged pearls alive: they still teleport every owner.",
   "carpet.rule.mergePearl.extra.0": "§c-1 - never merge (default)§r",
   "carpet.rule.mergePearl.extra.1": "0 - merge at any speed, including stationary pearls",
-  "carpet.rule.mergePearl.extra.2": "n > 0 - merge only pearls moving at n blocks per tick or faster"
+  "carpet.rule.mergePearl.extra.2": "n > 0 - merge only pearls moving at n blocks per tick or faster",
+  "carpet.rule.OldXpFarm.name": "Old XP farm",
+  "carpet.rule.OldXpFarm.desc": "Restores the 1.21.1 angry zombified piglin XP behavior (non-player kills of angry piglins drop XP) and disables the random zombie leader bonus that multiplies max health. The 1.21.1 player-kill loot flag side effect is kept.",
+  "carpet.rule.OldXpFarm.extra.0": "false - vanilla 26.3 behavior",
+  "carpet.rule.OldXpFarm.extra.1": "true - angry piglins drop XP like 1.21.1; no zombie leaders"
 }

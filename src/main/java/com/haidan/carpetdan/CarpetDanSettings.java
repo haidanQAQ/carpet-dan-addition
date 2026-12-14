@@ -517,4 +517,19 @@ public final class CarpetDanSettings {
             return "Must be -1 (never merge) or a non-negative speed in blocks per tick";
         }
     }
+
+    /**
+     * false - vanilla 26.3: angry zombified piglins only drop XP for player-attributed kills,
+     *         and zombie-family mobs can roll the leader bonus (up to 5x max health).
+     * true  - restores the 1.21.1 angry-piglin behavior and disables the random zombie leader
+     *         bonus. Angry piglins set lastHurtByPlayerMemoryTime = tickCount, exactly like
+     *         1.21.1's lastHurtByPlayerTime = tickCount; the old playerKilled loot-table side
+     *         effect is intentionally kept.
+     */
+    @Rule(categories = {"dan"})
+    public static boolean OldXpFarm = false;
+
+    public static boolean oldXpFarmEnabled() {
+        return OldXpFarm;
+    }
 }

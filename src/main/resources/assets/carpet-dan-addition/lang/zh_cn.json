@@ -99,5 +99,9 @@
   "carpet.rule.mergePearl.desc": "把位置和运动完全相同、且速度不小于该值（格/tick）的末影珍珠合并成一颗，共享物理与碰撞计算，同时保留每个 Owner 独立的传送。§c-1（默认）表示永不合并§r；§c0 表示任何速度都合并§r，包括静止的珍珠。比较是精确的：只有位置和运动按位完全相同才会合并。合并后的珍珠每 tick 只运算一次、只做一次 raycast，命中后按原版流程为每个 Owner 分别传送（坐标、伤害、摔落重置、末影螨判定）。极端情况下可能与原版不同（共享 raycast 结果、EntityTickList 顺序）。§c改回 -1 不会丢弃已合并的珍珠§r：它们仍会为所有 Owner 传送。",
   "carpet.rule.mergePearl.extra.0": "§c-1 - 永不合并（默认）§r",
   "carpet.rule.mergePearl.extra.1": "0 - 任何速度都合并，包括静止珍珠",
-  "carpet.rule.mergePearl.extra.2": "n > 0 - 只合并速度不小于 n 格/tick 的珍珠"
+  "carpet.rule.mergePearl.extra.2": "n > 0 - 只合并速度不小于 n 格/tick 的珍珠",
+  "carpet.rule.OldXpFarm.name": "旧版经验农场",
+  "carpet.rule.OldXpFarm.desc": "恢复 1.21.1 愤怒僵尸猪人的经验行为（非玩家击杀也会掉经验），并取消僵尸系随机首领加成（最高 5 倍血量）。保留 1.21.1 把战利品表标记为 playerKilled 的副作用。",
+  "carpet.rule.OldXpFarm.extra.0": "false - 26.3 原版行为",
+  "carpet.rule.OldXpFarm.extra.1": "true - 愤怒猪人按 1.21.1 掉经验；不再生成首领僵尸"
 }
