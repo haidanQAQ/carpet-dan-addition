@@ -355,3 +355,20 @@ Known difference from vanilla: all owners share the representative pearl's singl
 ```
 
 The value is read when a pearl is indexed, so switching it in game works immediately. Setting it back to `-1` stops new merges but keeps already merged pearls alive: they keep their owner list and still teleport every owner. Negative values other than `-1` are rejected. Server-side installation is enough.
+
+## OldXpFarm
+
+In 1.21.1 an angry zombified piglin refreshed its `lastHurtByPlayerTime` to the current tick on every AI step, so a piglin that had been angered counted as player-killed even when it later died to a non-player source. 26.3 removed that assignment, while `LivingEntity#dropExperience` still requires player credit (`lastHurtByPlayerMemoryTime > 0`) or an always-experience-dropping entity. This rule restores the 1.21.1 assignment: while the piglin is angry, `lastHurtByPlayerMemoryTime` is refreshed to `tickCount`; a non-player kill then drops the normal experience (5 XP for an adult with no equipment). The same memory is also what the loot-table `playerKilled` test reads in 26.3, so the 1.21.1 loot-table side effect is kept as well.
+
+The rule also disables the random zombie-family leader roll. In vanilla 26.3, `Zombie#handleAttributes` can promote a zombie-family mob to a leader with `random.nextFloat() < difficultyModifier * 0.05`, giving it `+0.5` to `+0.75` spawn reinforcement chance and multiplying its max health (2–5x). With the rule on, that roll is forced to fail, so no new leader is created. Existing leaders are unchanged.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet OldXpFarm false   # vanilla 26.3: angry piglins need player credit; leaders can spawn
+/carpet OldXpFarm true    # 1.21.1 angry-piglin XP; no new zombie leaders
+```
+
+The rule is read while the AI step runs and while attributes are initialized, so changing it in game affects new AI ticks and newly spawned mobs immediately. Server-side installation is enough.

@@ -347,3 +347,20 @@
 ```
 
 规则值在珍珠入索引时读取，切换后立刻生效。改回 `-1` 会停止新的合并，但不会丢弃已合并的珍珠：它们保留 Owner 列表，仍会传送所有 Owner。除 `-1` 以外的负数会被拒绝。只装服务端即可。
+
+## OldXpFarm
+
+1.21.1 中，愤怒的僵尸猪人每 tick 会在 AI 步骤把 `lastHurtByPlayerTime` 刷新为当前 tick，因此即使之后被非玩家来源杀死，也会被算作玩家击杀并掉落经验。26.3 删除了这次赋值，而 `LivingEntity#dropExperience` 仍要求 `lastHurtByPlayerMemoryTime > 0` 或“始终掉经验”的实体。本规则恢复 1.21.1 的赋值：猪人愤怒时把 `lastHurtByPlayerMemoryTime` 刷新为 `tickCount`，非玩家击杀也会掉正常经验（成年无装备为 5 XP）。同一个记忆字段在 26.3 也用于战利品表的 `playerKilled` 判定，因此 1.21.1 的该副作用一并保留。
+
+本规则同时取消僵尸系随机首领（leader）判定。26.3 原版 `Zombie#handleAttributes` 可用 `random.nextFloat() < difficultyModifier * 0.05` 把僵尸系生物晋升为首领，获得 `+0.5` 到 `+0.75` 的增援概率并乘以最大生命值（2–5 倍）；开启后该随机判定强制失败，不再生成新的首领。已经存在的首领不会改变。
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
+```text
+/carpet OldXpFarm false   # 26.3 原版：愤怒猪人仍需玩家记功；允许首领
+/carpet OldXpFarm true    # 1.21.1 愤怒猪人经验；不再生成首领
+```
+
+规则在 AI 步骤和属性初始化时读取，游戏内切换对新 AI tick 和新生成的生物立即生效。只装服务端即可。

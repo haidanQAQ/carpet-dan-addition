@@ -36,6 +36,7 @@
 | [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 降低防爆方块的爆炸抗性，让普通 TNT 能炸掉它们。 |
 | [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；填 `0` 永远不会断。 |
 | [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳。 |
+| [OldXpFarm](wiki/Rules_zh.md#oldxpfarm) | 恢复 1.21.1 愤怒僵尸猪人经验行为（非玩家击杀也掉经验），并取消僵尸系随机首领加成。 |
 
 ## 许可
 
