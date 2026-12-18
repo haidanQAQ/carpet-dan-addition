@@ -1,43 +1,52 @@
 # Carpet Dan Addition
 
-一个面向 Minecraft 26.3+ 的 Carpet 拓展。所有规则都在 `dan` 分类下。
+一个面向 Minecraft 26.3 的 Carpet 拓展。所有规则都在 `dan` 分类下。
 
 [English](README.md) | 简体中文
 
 ## 依赖
 
-- Minecraft 26.3
-- Fabric Loader 0.19.5 或更新
-- Fabric Carpet 26.3 或更新
+- Minecraft 26.3（`>=26.3 <26.4`）
+- Fabric Loader 0.20.1 或更新（以 0.20.1 构建，最低声明 `>=0.20.1`）
+- Fabric Carpet 26.3（`>=26.3 <26.4`，以 v26.3 构建）
 - Java 25
+
+规则在服务端生效，用 `/carpet` 控制。客户端可以不安装；没有任何功能依赖自定义客户端数据包或客户端规则状态。
 
 ## 文档
 
-完整的规则列表、元数据和示例见 [Wiki](wiki/Rules_zh.md)。
+完整的规则列表、元数据、限制与示例见 [Wiki](wiki/Rules_zh.md)。
 
 | 规则 | 作用 |
 | --- | --- |
-| [TNTchunkloading](wiki/Rules_zh.md#tntchunkloading) | 让高速移动的点燃 TNT 保持区块加载。 |
-| [fishingTreasureNoOpenWater](wiki/Rules_zh.md#fishingtreasurenoopenwater) | 取消钓鱼宝藏的开放水域要求，或让钓鱼只出宝藏。 |
-| [hoebedrockbreaking](wiki/Rules_zh.md#hoebedrockbreaking) | 允许用锄头破坏基岩。 |
-| [crispydeepslate](wiki/Rules_zh.md#crispydeepslate) | 让深板岩按石头速度挖掘。 |
-| [TNTdrag](wiki/Rules_zh.md#tntdrag) | 选择点燃 TNT 的空气阻尼精度。 |
+| [TNTchunkloading](wiki/Rules_zh.md#tntchunkloading) | 按水平合速度让高速移动的点燃 TNT 保持区块加载。 |
+| [fishingTreasureNoOpenWater](wiki/Rules_zh.md#fishingtreasurenoopenwater) | 放宽钓鱼宝藏的开放水域条件，或让钓鱼只出宝藏。 |
+| [hoebedrockbreaking](wiki/Rules_zh.md#hoebedrockbreaking) | 允许用锄头破坏基岩，并按原版工具规则消耗耐久、无掉落。 |
+| [crispydeepslate](wiki/Rules_zh.md#crispydeepslate) | 让深板岩按石头速度挖掘，不影响深板岩矿石。 |
+| [TNTdrag](wiki/Rules_zh.md#tntdrag) | 选择点燃 TNT 使用的空气阻尼字面量。 |
 | [mergeTNTdebug](wiki/Rules_zh.md#mergetntdebug) | 增加 `/mergeTNT`，生成指定爆炸次数的 TNT。 |
-| [botnoclip](wiki/Rules_zh.md#botnoclip) | 让任何实体都推不动 Carpet 假人。 |
-| [botToolSwap](wiki/Rules_zh.md#bottoolswap) | 假人自动换更好的工具，并替换快坏的工具。 |
-| [botmemo](wiki/Rules_zh.md#botmemo) | 增加 `/botmemo`，保存和恢复假人状态。 |
-| [botChineseName](wiki/Rules_zh.md#botchinesename) | 允许 `/player` 使用带引号的中文名。 |
-| [deathchest](wiki/Rules_zh.md#deathchest) | 死亡后把物品装进死亡点的箱子。 |
-| [leashableVillagers](wiki/Rules_zh.md#leashablevillagers) | 村民和流浪商人可以被拴绳拴住。 |
-| [villagerneverstoptrading](wiki/Rules_zh.md#villagerneverstoptrading) | 冻结交易已用次数，交易永不锁定。 |
-| [noBatSpawning](wiki/Rules_zh.md#nobatspawning) | 禁止蝙蝠自然生成。 |
-| [noAquaticSpawning](wiki/Rules_zh.md#noaquaticspawning) | 禁止水生生物自然生成。 |
-| [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜，附带金苹果效果；可治疗僵尸村民。 |
-| [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 降低防爆方块的爆炸抗性，让普通 TNT 能炸掉它们。 |
-| [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；填 `0` 永远不会断。 |
-| [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳。 |
-| [OldXpFarm](wiki/Rules_zh.md#oldxpfarm) | 恢复 1.21.1 愤怒僵尸猪人经验行为（非玩家击杀也掉经验），并取消僵尸系随机首领加成。 |
+| [summoncount](wiki/Rules_zh.md#summoncount) | 给原版 `/summon` 增加可选的 `<count>`。 |
+| [botnoclip](wiki/Rules_zh.md#botnoclip) | 取消玩家与假人之间双向的推挤。 |
+| [botToolSwap](wiki/Rules_zh.md#bottoolswap) | 假人拾取工具时自动换手，并在工具快坏前替换。 |
+| [botmemo](wiki/Rules_zh.md#botmemo) | 增加 `/botmemo`，按世界保存和恢复假人状态。 |
+| [botChineseName](wiki/Rules_zh.md#botchinesename) | 允许创建假人时使用带引号的 Unicode 名称，同时不阻断已有假人的管理。 |
+| [deathchest](wiki/Rules_zh.md#deathchest) | 死亡后在死亡点用箱子存放物品，失败时使用安全掉落回退。 |
+| [leashableVillagers](wiki/Rules_zh.md#leashablevillagers) | 村民和流浪商人可以被拴绳拴住并拉动。 |
+| [villagerneverstoptrading](wiki/Rules_zh.md#villagerneverstoptrading) | 冻结交易已用次数与需求，让报价不会耗尽锁定。 |
+| [noBatSpawning](wiki/Rules_zh.md#nobatspawning) | 禁止 `AMBIENT` 类别的自然生成，包括蝙蝠，且不改刷怪率。 |
+| [noAquaticSpawning](wiki/Rules_zh.md#noaquaticspawning) | 禁止四个水生类别的自然生成，且不改刷怪率。 |
+| [easyMaxLevelBeacon](wiki/Rules_zh.md#easymaxlevelbeacon) | 信标正下方有一块底座方块即可按 4 级底座计算。 |
+| [fancyFakePlayerName](wiki/Rules_zh.md#fancyfakeplayername) | 给假人名字加队伍后缀，并显示彩色队伍前缀。 |
+| [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜并获得金苹果效果，还可治疗僵尸村民。 |
+| [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 对 TNT 爆炸降低选定高抗性方块的爆炸抗性。 |
+| [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；`12` 透传实体的原始距离，`0` 只免除距离断裂。 |
+| [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳；正常超距等断裂仍会生效。 |
+| [portalSpawningNoPlayerCheck](wiki/Rules_zh.md#portalspawningnoplayercheck) | 移除传送门生成附近玩家的检查，保留原版随机刻和区块加载要求。 |
+| [mergePearl](wiki/Rules_zh.md#mergepearl) | 在位置、运动及碰撞状态一致的珍珠中，按速度阈值合并末影珍珠。 |
+| [OldXpFarm](wiki/Rules_zh.md#oldxpfarm) | 恢复旧版愤怒僵尸猪人的经验行为，并取消僵尸系随机首领加成。 |
 
 ## 许可
 
 MIT
+
+部分规则移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（上游 LGPL-3.0）：`easyMaxLevelBeacon`、`fancyFakePlayerName` 以及已移除的 `enhancedWorldEater` 思路。本项目中的实现均为面向 26.3 的新代码；每条规则的小节内会注明来源。

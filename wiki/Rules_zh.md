@@ -2,15 +2,15 @@
 
 [English](Rules.md) | 简体中文
 
-所有规则都属于 `dan` 分类，用 `/carpet <规则> <值>` 修改。`/carpet list dan` 可以列出该分类。除非某条规则单独说明，修改立即生效。
+所有规则都属于 `dan` 分类，用 `/carpet <规则> <值>` 修改。`/carpet list dan` 可以列出该分类。除非某条规则单独说明，修改立即生效。部分功能受原版客户端预测限制；服务端保持权威，本模组不添加自定义同步协议。
 
 ## TNTchunkloading
 
-已点燃的 TNT 水平速度超过阈值时，每 tick 会给它所在区块加一张 80 gt 的加载票。加载票的 flags 与末影珍珠票相同，覆盖半径 2 个区块。设为 `false` 关闭；任意非负数字都可以用，列出的可选值只用于 Tab 补全。
+已点燃的 TNT 存活期间，每 tick 检查其运动向量在水平方向上的合速度。当 `sqrt(vx² + vz²)` 严格大于阈值（单位为格/tick）时，给它当前所在的区块加一张 80 游戏刻的加载票。加载票的 flags 与末影珍珠票相同，覆盖半径 2 个区块。只给当前区块发票，不预测下一 tick 的移动；竖直速度不计入。`false` 关闭；`0` 会让每个仍在 tick 且有非零水平速度的 TNT 加载当前区块。阈值必须是非负有限数字。
 
 - Type: `String`
 - Default: `false`
-- Options: `false`，或任意非负数字（建议值 `0`、`0.5`、`1.0`、`2.0`）
+- Options: `false`，或任意非负数字（建议值 `0`、`0.5`、`1.0`、`2.0`、`5.0`）
 - Categories: `dan`
 
 ```text
@@ -19,7 +19,7 @@
 
 ## fishingTreasureNoOpenWater
 
-`false` 保持原版：钓宝藏需要开放水域。`true` 忽略开放水域限制，浮标落在哪里都可能出宝藏，宝藏概率仍然是原版的 5% 权重。`imba` 只使用宝藏战利品表，不出鱼也不出垃圾。
+`false` 保持原版。`true` 只在原版鱼钩进行战利品掷骰时移除宝藏池的开放水域要求：仍然使用普通钓鱼表及其鱼/垃圾/宝藏池和幸运权重（基础权重 85/10/5），因此宝藏仍要和鱼、垃圾竞争；其他谓词、显式 `in_open_water=false` 条件、非鱼钩实体、进度及数据包条件保持不变。`imba` 用宝藏表代替普通钓鱼表，只产出宝藏。这些改动不替换整个钓鱼系统。
 
 - Type: `String`
 - Default: `false`
@@ -32,7 +32,7 @@
 
 ## hoebedrockbreaking
 
-用锄头可以破坏基岩。不掉落物品，精准采集也不掉；每块消耗 1 点耐久，受耐久附魔影响。挖掘时间与镐子挖石头一致：使用锄头的材质速度、效率、急迫和方块破坏速度属性，对石头硬度 1.5 和正确工具除数计算。钻石锄带效率 V 和急迫 II 时，每 tick 可以挖掉一块。
+主手拿锄头可以破坏基岩。破坏时不掉落物品（精准采集也不掉），使用正常工具挖掘规则处理耐久和统计。进度按“锄头挖石头”计算：玩家对干草块参考状态的破坏速度除以 1.5 硬度和正确工具除数，包含效率、急迫和玩家属性。钻石锄带效率 V 与急迫 II 时每 tick 可以挖掉一块基岩。服务端保持权威；未安装模组的原版客户端不会获得瞬挖预测，需要等待服务端确认。
 
 - Type: `Boolean`
 - Default: `false`
@@ -41,7 +41,7 @@
 
 ## crispydeepslate
 
-把 `minecraft:deepslate` 方块的硬度按 1.5 计算，而不是 3.0。深板岩矿石保留自己的硬度，方块掉落物不变。
+只让 `minecraft:deepslate` 方块在计算破坏进度时按硬度 1.5 而非 3.0；正确工具除数（30）或错误工具除数（100）以及玩家破坏速度仍正常应用。深板岩矿石、其他方块和方块掉落都不变。
 
 - Type: `Boolean`
 - Default: `false`
@@ -50,7 +50,7 @@
 
 ## TNTdrag
 
-控制 `PrimedTnt.tick()` 每 tick 应用的空气阻尼系数。`float` 保留 26.2+ 原版行为，系数是单精度 `0.98F` 再扩宽成 double；`doublefloat` 使用双精度字面量 `0.98D`，与 26.2 及更早版本一致。
+控制 `PrimedTnt.tick()` 使用的空气阻尼字面量。`float` 保留原版单精度 `0.98F` 扩宽成 double 的结果；`doublefloat` 只把精确的扩宽值 `0.98F` 改成双精度字面量 `0.98D`，如果需要其他模组已经替换了该值，则不会改动。文档不对两个选项对应哪个历史版本作绝对断言。
 
 - Type: `String`
 - Default: `float`
@@ -59,9 +59,7 @@
 
 ## mergeTNTdebug
 
-开启 `/mergeTNT <pos> [n] [m]`。生成一枚携带 `n` 个 TNT 当量的点燃 TNT，在自身位置爆炸 `n` 次；多出来的每一次都是独立的 4.0F 爆炸，与 Carpet `mergeTNT` 的重复方式一致。它不读也不写 `mergeTNT`、`mergeTNTPro`、`mergeTNTMax` 的计数，所以这些规则开着、关着或没装都能用。
-
-`pos` 使用原版坐标写法：绝对坐标（`0 70 0`）、相对坐标（`~ ~1 ~`）或局部坐标（`^ ^ ^`），带原版 Tab 补全。`n` 默认 1，不设上限。`m` 是引信 tick 数，默认 80。生成的 TNT 初始速度为 0，会在指定坐标停留到重力生效。当量只存在内存里；如果这枚 TNT 被合并规则并进别的 TNT，当量会丢失。
+启用 `/mergeTNT <pos> [n] [m]`，生成一个携带 `n` 份 TNT 当量的点燃 TNT。`pos` 是原版三段坐标，支持绝对坐标、相对坐标（`~`）和局部坐标（`^`）；使用 `Vec3Argument.vec3(false)`，整数 X/Z 不会自动取方块中心。`n` 为正整数，默认 1，除整数范围外没有额外业务上限。`m` 是引信 tick 数，默认 80（允许范围 0..32767）。命令需要 gamemaster 权限且始终注册，规则在命令执行时检查。TNT 初速度为零，当量只保存在内存中，被其他合并规则合并时数量会丢失。爆炸时先同步执行 `n-1` 次额外爆炸，再执行最后原版爆炸，可能造成明显卡顿；游戏规则 `tntExplodes` 为 false 时不执行额外爆炸。引信为 0 也不会在命令执行时当场爆炸，仍要等待实体 tick。
 
 - Type: `Boolean`
 - Default: `false`
@@ -70,13 +68,21 @@
 
 ```text
 /carpet mergeTNTdebug true
-/mergeTNT 0 70 0 5 80
 /mergeTNT ~ ~1 ~ 5 80
 ```
 
+## summoncount
+
+给原版 `/summon` 的两条分支增加可选正整数 `<count>`：`/summon <entity> <pos> [nbt] <count>`。命令保留原版权限检查并始终注册，规则在执行时判断，关闭时命令失败。生成前会递归移除实体根及 `Passengers` 乘客的 `UUID`，保留 owner 字段、引用及其他无关 NBT。每个实体单独创建；遇到第一个失败就停止，已创建的实体保留，并报告成功创建了多少个。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`、`false`
+- Categories: `dan`
+
 ## botnoclip
 
-任何实体都推不动 Carpet 假人，包括玩家、生物和其他假人，放好的假人会保持原位。假人对玩家仍有推力，所以假人和玩家不能完全重叠。
+规则开启时，只要两个实体都是玩家且至少一个是 Carpet 假人，就取消 `Entity.push`。玩家↔假人和假人↔假人都双向取消推挤。非玩家实体仍可推动假人，正常碰撞/拥挤仍然存在；不修改碰撞形状、统计或客户端移动预测。
 
 - Type: `Boolean`
 - Default: `false`
@@ -85,9 +91,10 @@
 
 ## botToolSwap
 
-假人捡起工具时，会和主手工具比较。只比较同类工具：镐、斧、锹、锄、剑按物品标签判断，剪刀按物品判断。如果两件中只有一件有经验修补，优先换那一件；否则比较附魔总等级，诅咒每级记 -10，等级高的胜出。
+对服务端的 Carpet 假人有两种行为：
 
-另外，主手工具剩余耐久只剩 10% 或更少（至少 1 点）时，会换成背包里同种工具中耐久最高的一件。
+- **拾取换手**：假人捡到工具时，与当前选中槽中同类型的工具比较。经验修补优先于没有经验修补；否则统计附魔分数（每级诅咒 −10，其他附魔每级 +1）。分数相同时最大耐久更高者优先。捡到的工具更好时，把它换到当前选中槽，旧工具放回来源槽。
+- **耐久替换**：工具剩余耐久即将降到最大耐久的 10% 以内或已经损坏前，扫描普通背包和快捷栏 0–35 槽（绝不使用副手或装备槽），寻找同物品且剩余耐久最高的候选。只有旧工具已损坏，或候选剩余耐久大于“旧工具剩余耐久 + 最大耐久的 10%（至少 1）”时才替换。必须先让原版的使用/攻击清理完成；转换结果（例如胡萝卜钓竿变成钓鱼竿）和副手不会被覆盖。规则关闭时直接走原版路径，不复制物品。
 
 - Type: `Boolean`
 - Default: `false`
@@ -96,29 +103,16 @@
 
 ## botmemo
 
-开启 `/botmemo <名字> save` 与 `/botmemo <名字> run`。`save` 记录假人的位置、朝向和当前动作；`run` 恢复这些状态，假人不在线时会先在记录的位置生成。动作在假人完整加入后才应用，所以恢复的 `use continuous` 仍然保留原版 4 gt 冷却。
-
-记录写到 `config/carpet-dan-addition/botmemo.json`，服务端重启后仍然存在。背包、血量、药水效果和坐骑不会被保存。
+增加 `/botmemo <name> save|run`，规则在子命令执行时检查。它把位置、朝向、游戏模式、选中槽和假人动作（包括 `continuous` 持续使用动作）保存到当前世界的 `data/carpet-dan-addition/botmemo.json`。`run` 恢复在线假人；离线时在可能的情况下生成，并在假人初始创建完成后延迟 2 tick 重新应用动作。规则关闭时 save/run 被拒绝，但 `/botmemo migrate` 仍可迁移旧文件。旧文件位于 `config/carpet-dan-addition/botmemo.json`；迁移遇到重名时优先当前世界自己的记录，其余冲突或无法处理的记录会报告，不会静默覆盖。写入使用临时文件并报告保存失败。未保存或尚未落盘的状态可能丢失；文件按世界隔离，不是全局文件。
 
 - Type: `Boolean`
 - Default: `true`
 - Options: `true`、`false`
 - Categories: `dan`
 
-```text
-/botmemo hai_dan save
-/botmemo hai_dan run
-```
-
 ## botChineseName
 
-允许 Carpet 的 `/player` 命令使用带引号的中文名：
-
-```text
-/player "测试" spawn
-```
-
-名字参数始终是原版的字符串类型。规则关闭时，包含非 ASCII 字符的 `/player` 命令会在执行时被拒绝，所以切换规则立即生效。引号必须加，因为不加引号时参数仍然只接受 ASCII。客户端也安装本 mod 时，Tab 补全会自动补上引号。
+允许在创建假人时使用带引号的 Unicode（例如中文）名称。玩家参数使用 Brigadier 字符串解析，所以包含空格或转义的名称可以加引号。规则开启时接受带引号和不带引号的 Unicode 名称；关闭时 `/player` 和 `/botmemo` 创建会被拒绝，但管理、传送、丢弃、杀死或重连已有中文名假人仍然可用。补全只会给 `/player` 和 `/botmemo` 的玩家名参数添加必要引号；不会全局改写其他命令的引号、NBT、坐标、选择器或第三方命令参数。客户端不需要安装模组，也没有自定义名称同步数据包。
 
 - Type: `Boolean`
 - Default: `true`
@@ -127,9 +121,7 @@
 
 ## deathchest
 
-玩家死亡后，物品会装进死亡点的箱子，而不是掉在地上：最多 27 组装 1 个箱子，更多时上下叠 2 个。箱子不受保护、不标主人、不存经验。创造和旁观模式玩家、以及开启 `keepInventory` 时跳过。
-
-如果死亡点在世界高度限制之外，会使用最近的有效高度；找不到空气位置时，最后会覆盖方块。
+真实玩家死亡时，在死亡位置创建真实箱子，并尽可能把物品栏装入。27 组以内使用一个箱子，28–54 组使用上下叠放的两个箱子。遵守高度限制，并在附近已加载列中寻找可用位置。找不到位置或部分存放失败时，剩余物品会安全掉落到可接受的位置，而不是直接删除；危险或不支持的位置会被避开。带诅咒的物品按原版处理。箱子是普通容器，没有所有者、保护、锁定或持久化保证，可能被其他玩家改动；本规则不承诺所有失败情况下物品都绝对安全。
 
 - Type: `Boolean`
 - Default: `false`
@@ -138,7 +130,7 @@
 
 ## leashableVillagers
 
-村民和流浪商人可以像其他可拴生物一样被拴绳拴住并拉着走。
+村民和流浪商人可以像其他可拴生物一样被拴住并拉动。原版交互冷却只在这些生物之外存在，因此村民交易、僵尸村民治疗等交互在需要时仍优先。正常解绳、剪断、死亡等原版断开路径仍然有效。
 
 - Type: `Boolean`
 - Default: `false`
@@ -147,7 +139,7 @@
 
 ## villagerneverstoptrading
 
-冻结每笔交易的已用次数，交易不会锁定，需求也不会增长，价格停在当前值。对村民和流浪商人生效。每次交易只做常数次判断，不使用命令，也不改 NBT。
+开启后，商人报价的已用次数和需求被冻结：取消 `increaseUses`、`updateDemand`、`resetUses` 和 `setToOutOfStock`，并让 `isOutOfStock`/`needsRestock` 返回 false。规则开启期间，补货和每日需求追补不会改变已锁定的报价。声望、村庄英雄、交易经验、升级、价格、流浪商人及其他商人机制仍然独立工作。网络路径上，客户端副本会把已用次数编码为 0、最大次数编码为 `Integer.MAX_VALUE`，避免原版客户端本地耗尽；不会重写存档里的报价数据。关闭规则后恢复原版库存、补货和需求行为；已有报价可能已经满足原版耗尽条件，因此会按原版立即耗尽或补货。
 
 - Type: `Boolean`
 - Default: `false`
@@ -156,7 +148,7 @@
 
 ## noBatSpawning
 
-把 Carpet 的 ambient 刷怪速率设为 0，蝙蝠不再自然生成。已有的蝙蝠、刷怪蛋、刷怪笼和命令不受影响。幻翼不在此规则范围内，用原版 `/gamerule spawn_phantoms false`。
+在 `NaturalSpawner.spawnCategoryForChunk` 阻止 `AMBIENT` 类别（蝙蝠及其他模组/数据包加入该类别的内容）的自然生成。不改写刷怪率表、Carpet 刷怪率或生成尝试次数，因此 Carpet 倍率仍对其他类别生效。刷怪蛋、刷怪笼、命令、已有实体和其他类别不受影响。
 
 - Type: `Boolean`
 - Default: `false`
@@ -165,202 +157,92 @@
 
 ## noAquaticSpawning
 
-把 `water_creature`（鱼、海豚）、`water_ambient`（鱿鱼）、`underground_water_creature` 和 `axolotls` 的 Carpet 刷怪速率设为 0。已有的生物、刷怪蛋、刷怪笼和命令不受影响。
+阻止四个实际水生类别的自然生成：`WATER_CREATURE`（海豚、鱿鱼、鹦鹉螺）、`WATER_AMBIENT`（鳕鱼、鲑鱼、河豚、热带鱼）、`UNDERGROUND_WATER_CREATURE`（发光鱿鱼）和 `AXOLOTLS`（美西螈）。使用与 `noBatSpawning` 相同的独立自然生成门禁，不修改刷怪率表和 Carpet 倍率，不影响刷怪蛋、刷怪笼、命令或已有实体。
 
 - Type: `Boolean`
 - Default: `false`
 - Options: `true`、`false`
 - Categories: `dan`
-
-## summoncount
-
-给原版 `/summon` 增加可选的 `<count>` 参数。`/summon <实体> <坐标> <数量>` 和 `/summon <实体> <坐标> <nbt> <数量>` 会在指定位置一次生成 `<数量>` 个实体；NBT 模板里的 `UUID` 字段会被移除，避免副本之间撞 UUID。原版分支保持不变。规则为 `false` 时命令仍注册，但执行会提示未开启，不会生成实体。
-
-- Type: `Boolean`
-- Default: `false`
-- Options: `true`、`false`
-- Categories: `dan`
-
-```text
-/summon minecraft:pig 0 -59 0 3
-/summon minecraft:pig 0 -59 0 {NoAI:1b} 2
-```
 
 ## easyMaxLevelBeacon
 
-信标下面只要有一块信标底座方块，就按完整金字塔的 4 级计算：效果范围最大，副效果槽也解锁。
-
-切换规则后，需要让信标重新计算底座才会生效：重新放置信标，或改动一块底座方块。
+信标正下方直接有底座方块且规则开启时，信标按 4 级金字塔计算，并可用一块底座运行最高级效果。保留原版信标刷新周期（80 游戏刻）；效果按原版持续时间保存（4 级效果 340 tick），所以关闭规则不会立刻移除已有效果，也不会反向补足天空或无遮挡条件。天空、遮挡、方块更新及客户端光柱/效果预测仍按原版与服务端规则。移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`easyMaxLevelBeacon`）。
 
 - Type: `Boolean`
 - Default: `false`
 - Options: `true`、`false`
 - Categories: `dan`
 
-移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`easyMaxLevelBeacon`）。
-
 ## fancyFakePlayerName
 
-用 `/player <名字> spawn` 生成的假人，名字后会加 `_<队伍>`，并加入名为 `<队伍>` 的计分板队伍，队伍前缀是加粗深绿色的 `[<队伍>] `，在 Tab 列表和聊天里容易区分。修改规则后约 1 秒内重新应用；设为 `false` 会关闭并移除插件创建的队伍。
-
-这条规则填的是队伍名，不是布尔开关：`true` 和 `1` 会被拒绝并报错；要关闭请填 `false`，要启用请填 `bot` 这样的队伍名。
-
-- Type: `String`
-- Default: `false`
-- Options: `false`、`bot`、`fake_player`（可填任意队伍名）
-- Categories: `dan`
-
-```text
-/carpet fancyFakePlayerName bot
-/player Steve spawn      # 生成 Steve_bot，并加入 bot 队伍
-```
+包含已配置的队伍名（规则值；空白或 `false` 关闭规则）。开启后，假人使用 `<name>_<team>` 队伍后缀，并显示彩色的 `[team]` 前缀。最终名字在创建前校验，长度限制包含队伍后缀；空名、非法 Unicode、`true`/`1` 及非法队伍值会被校验器/命令拒绝。不会重命名已有假人。规则会跟踪队伍所有权，不会删除或覆盖其他玩家/外部队伍的状态；遇到同名外部队伍时返回错误而不是抢占。每 20 tick 管理一次，重新检查显示名、前后缀、友伤、可见性、颜色、碰撞规则和成员集合。
 
 移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`fancyFakePlayerName`）。
 
+- Type: `String`
+- Default: `false`
+- Options: `false` 或队伍名（不能是 `true`/`1`）
+- Categories: `dan`
 
 ## usefulgoldencarrot
 
-- Type: `String`（字符串）
+`false` 保持原版。规则开启后，满饱食度也能吃金胡萝卜（仅非旁观玩家）。`true` 在食用时附加普通金苹果效果（生命恢复 II 5 秒、伤害吸收 I 2 分钟）；`ultra` 附加附魔金苹果效果（生命恢复 II 20 秒、伤害吸收 IV 2 分钟、抗性提升 I 5 分钟、防火 I 5 分钟）。同一规则还允许金胡萝卜治疗虚弱的僵尸村民：消耗一个金胡萝卜、开始转化并遵守虚弱条件。不修改静态 `Items.GOLDEN_CARROT` 原型；效果只在逻辑服务端应用。原版客户端食用动画/预测限制仍然存在，服务端权威。
+
+- Type: `String`
 - Default: `false`
 - Options: `false`、`true`、`ultra`
 - Categories: `dan`
 
-```text
-/carpet usefulgoldencarrot true    # 普通金苹果效果 + 治疗僵尸村民
-/carpet usefulgoldencarrot ultra   # 附魔金苹果效果 + 仍可治疗
-```
-
-- `false`：原版金胡萝卜。
-- `true`：满饱食度也能吃，附加生命恢复 II 5 秒、伤害吸收 I 120 秒；手持金胡萝卜右键带虚弱的僵尸村民可治疗（消耗 1 个）。
-- `ultra`：满饱食度也能吃，附加生命恢复 II 20 秒、伤害吸收 IV 120 秒、抗性提升 I 300 秒、防火 I 300 秒；仍可治疗僵尸村民。
-
-规则在运行时读取，切换后立即生效；只装服务端也能吃到并生效，客户端也装同一 jar 才有完整的进食动画。
-
 ## enhancedWorldEater
 
-把原版防爆方块的爆炸抗性改成一个更小的值，让普通 TNT 也能炸掉它们。
-
-原版把爆炸抗性 ≥ 17 的方块视为防爆：黑曜石、哭泣的黑曜石、远古残骸、下界合金块、强化深板岩、附魔台、重生锚、末影箱（都是 1200），以及少数在 17~100 之间的方块。开启规则后，这些方块统一改用设定值；设成 `0` 时爆炸会直接摧毁它们本身，所以 `0` 基本等于"TNT 炸掉一切"，除非方块在白名单里。
-
-基岩、三种铁砧、末地传送门框架、末地传送门、末地折跃门永远豁免：炸掉它们会毁掉地图或回程通道。低于阈值的方块完全不碰，所以规则也不会把本来就好炸的方块变得更硬。
-
-只挂了 `Block#getExplosionResistance`。自己重写了该方法的方块（原版楼梯、流体）不受影响；原版里这些方块的抗性都低于阈值，所以实际看不出差别。
+对直接来源实体为点燃 TNT 的爆炸，可以降低选定高抗性方块的爆炸抗性。规则值为 `-1`（关闭）或 `0`–`16`（条件匹配时采用的方块抗性）；17 是本模组的阈值，不是原版常量。只处理不在豁免集合中的方块（基岩、铁砧系列、末地传送门框架/末地传送门/末地折跃门、命令方块系列、屏障、结构方块、拼图方块、光源方块、测试方块）；原版总抗性必须至少为 17，且方块自身抗性也至少为 17。流体抗性（水/岩浆 100；原版参考值包括石头 6.0、末影箱 600）、自定义爆炸伤害计算器和非 TNT 爆炸均保留；最终抗性取“配置值与流体抗性的最大值”。豁免方块和低于阈值的方块不变。原版顺序射线能量、抗性 getter 和子类行为（楼梯可能委托基础方块）仍照常处理；配置为 0 不保证不同环境下必定炸毁，0.5 也不等于接近石头。源自已移除的 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) `enhancedWorldEater` 思路，本项目为 26.3 全新实现。
 
 - Type: `Double`
-- Default: `-1`
-- Options: `-1`，或 `0` 到 `16` 之间的任意值
+- Default: `-1.0`
+- Options: `-1.0` 或 `0.0`–`16.0`
 - Categories: `dan`
-
-```text
-/carpet enhancedWorldEater 0.5   # 黑曜石、远古残骸等按接近石头的抗性计算
-/carpet enhancedWorldEater 0     # 爆炸直接摧毁它们（基岩和传送门仍然安全）
-/carpet enhancedWorldEater -1    # 恢复原版
-```
-
-超过 16 的值会被拒绝：那会把受影响范围里抗性较低的那批方块反而改得更硬，正好和规则的目的相反。
-
-每次爆炸都会重新读取该值，切换后立即生效。
-
-移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`enhancedWorldEater`，该规则已从 AMS master 移除）。
 
 ## leashbreakLength
 
-拴绳被拉断的距离（格）。填 `0` 表示绳子在任何距离都不会断。
-
-原版 `Leashable#tickLeash` 用被拴生物与持有者的距离和 `Leashable#leashSnapDistance()`（默认 12）比较，一旦超过就播放 `LEAD_BREAK` 并执行 `leashTooFarBehaviour()`，也就是把绳子放掉。从 6 格开始的弹性拉扯（`leashElasticDistance()`）是另一个阈值，本规则不会改动它。`Leashable#canHaveALeashAttachedTo` 读取的也是同一个断裂距离，所以填 `0` 时超过 12 格也能把绳子拴上去，而不是只能拴 12 格以内。
-
-正数直接替换原版的 12 格断裂距离；`0` 会被映射成 `Double.MAX_VALUE`，绳子在任何距离都不断，而不只是把断裂推迟。负数会被拒绝。该值每 tick 都会重新读取，`/carpet leashbreakLength ...` 切换后立即生效，不需要重启；只需装在服务端。
+设置拴绳断裂距离。`12` 透传实体原始的 `leashSnapDistance()`：快乐恶魂仍保持原版 16 格，第三方覆盖也会保留。正值会用该值替换断裂距离。`0` 只免除正常距离断裂；主动解绳、剪断、死亡、移除和失效仍会断开。六格的弹性拉扯距离不变，也不会增加长距离区块检索。数值每 tick 读取；拒绝负数。
 
 - Type: `Integer`
-- Default: `12`（原版）
-- Options: `0`、`6`、`12`、`16`、`32`，或其他任意非负整数
+- Default: `12`
+- Options: `0`、`6`、`12`、`16`、`32`
 - Categories: `dan`
-
-```text
-/carpet leashbreakLength 0     # 永远不会断
-/carpet leashbreakLength 40    # 超过 40 格才断
-/carpet leashbreakLength 12    # 恢复原版
-```
 
 ## leashableFirework
 
-滑翔中使用烟花火箭时，不再断开拴绳。
-
-原版 `FireworkRocketItem#use` 在玩家处于滑翔状态时会调用 `Entity#dropAllLeashConnections`——也就是烟花即将给滑翔加速的那一刻。这个方法会把手里的拴绳和自己身上拴着的绳子全部放掉，同时播放 `LEAD_BREAK` 音效，所以飞行途中放烟花会把场上的拴绳全扯断。
-
-开启本规则后，这次调用被替换成直接返回 `false`，调用方据此认为"什么都没被放掉"：烟花照常生成并加速，拴绳保持连接，也不再播放断绳音效。
-
-只改动这一处调用。距离过远、用剪刀、生物自己扯断等情况仍然按原版断绳（参见 [`leashbreakLength`](#leashbreaklength)）。
+玩家滑翔时带着拴绳使用烟花火箭，烟花使用路径不再主动断开拴绳。其他断开路径，包括正常超距离断裂、剪断、骑乘、死亡和失效，仍然生效。本规则不关闭 `leashbreakLength`，也不替换原版拴绳连接逻辑。
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`、`false`
 - Categories: `dan`
-
-```text
-/carpet leashableFirework true    # 鞘翅飞行时也牵着绳
-/carpet leashableFirework false   # 原版行为
-```
-
-规则在使用烟花时读取，切换后立刻生效；只装服务端即可。
 
 ## portalSpawningNoPlayerCheck
 
-原版下界传送门的僵尸猪人生成在 `NetherPortalBlock#randomTick` 里判定，五个条件中最后一个是 `level.anyPlayerCloseEnoughForSpawning(pos)`。这个判断分两级：`DistanceManager#hasPlayersNearby` 先用每区块的自然刷怪计数器快速筛选（5 区块内为真、8 区块外为假、6~8 区块进入精确判断），再由 `ChunkMap#playerIsCloseEnoughForSpawning` 要求目标区块中心 128 格水平范围内有非旁观者玩家；不看 Y、不看视线、不看方块遮挡。
-
-开启本规则后，只把这一条当作成立。前面四条条件、向下找传送门底、`isValidSpawn` 和上方空间检查全部保持原样，所以规则不会在原版不允许的位置生成猪人。
-
-**本规则不加载区块，也不会让传送门 tick。**"附近没有玩家"同时也意味着没有 `PLAYER_SIMULATION` ticket、自然刷怪计数器不更新：区块未加载，或区块已加载但不进行实体 tick 时，传送门仍然不会生成任何东西。想让规则真正起作用，请用 `/forceload` 或传送门 ticket 保持区块加载。
+只移除下界传送门生成附近的玩家检查。原版随机刻概率（`nextInt(2000) < difficultyId`）和区块加载要求仍保留；区块加载不等于一定会随机刻。原版路径还需要传送门所在区域的实体刻等级。难度仍影响概率（和平不生成；简单 1/2000、普通 2/2000、困难 3/2000）。附近没有玩家与同维度完全无有效玩家时消失是两套不同的原版行为；本规则不添加末影珍珠式加载票，也不改变加载与全局距离管理，不保证移除检查后所有僵尸猪人生成条件都满足。服务器因空载暂停（`pause-when-empty-seconds`）时，传送门同样不会随机刻。注意 `NETHER_PORTAL_SPAWNS_PIGLINS` 在主世界维度类型为 true、下界没有，测试应使用主世界的传送门。
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`、`false`
 - Categories: `dan`
-
-```text
-/carpet portalSpawningNoPlayerCheck false   # 原版：需要 128 格内有玩家
-/carpet portalSpawningNoPlayerCheck true    # 区块已加载且获得随机刻即可尝试
-```
-
-规则在每个随机刻读取，切换后立刻生效；只装服务端即可。
 
 ## mergePearl
 
-原版每颗末影珍珠都独立 tick：各自算重力、阻尼、方块 raycast、实体 raycast、刷新区块加载票、执行方块效果。本规则的值是速度门槛（格/tick）：同一维度且 **位置与速度逐位完全相同**、运动长度不小于该值的珍珠会被合并成一颗真实的 `ThrownEnderpearl`，由这一颗承担飞行运算，合并进来的 Owner 另存一份列表。
+只合并同一维度中位置和运动逐位完全相同（精确比较、无容差）且碰撞状态兼容（无重力/水中标记、`leftOwner`、传送门冷却、在 tickCount 8 处饱和的 tick 碰撞余量及所有者载具 id）的末影珍珠。速度阈值是每 tick 运动向量的长度（格/tick），包含边界：`-1` 从不合并，`0` 合并任意速度，正值只在达到或超过该速度时合并。一个合并组每 tick 只执行一次物理和一次射线检测；当共享射线命中时，所有仍有效的不同所有者仍会被传送，重复/共享所有者不会产生重复传送目标。被移除/死亡或所有者离线的成员由所有者快照处理；全部离线不保证仍能传送，完整重连也不一定唤醒每个旧成员。飞行/射线行为是共享的，不保证与每颗珍珠单独运行原版物理完全相同；维护过程仍可能遍历成员列表，不承诺飞行期间完全不遍历。把规则设为 `-1` 后已有组继续维护，但不再接受新成员。规则不改变原版碰撞顺序，也不添加自定义同步协议；离线/存档限制和重复 UUID 语义仍然存在。
 
-- `-1`（默认）表示永不合并；`0` 表示任何速度都合并，包括完全静止的珍珠；正数表示只合并速度不小于该值（包含等于）的珍珠。提高门槛只是过滤哪些珍珠有资格合并，不会放宽精确比较，已经合并的珍珠也不会被拆开。
-- 合并是精确比较：位置与速度用 `Double.doubleToLongBits` 逐位比对，没有 epsilon，也没有距离容差。正常游玩的珍珠几乎不可能满足，只有珍珠炮、珍珠缓存和弱加载蓄力装置才会造出完全重合的副本。
-- 列表保留重复：A、B、A 三颗合并后是三个逻辑成员；两个已合并的组再次合并时，两份列表直接拼接，不会丢成员也不会去重。
-- 飞行期间不遍历列表。只有代表珍珠会注册给某个玩家（用于原版的末影珍珠加载票）；列表只在合并、命中、Owner 死亡或下线、实体保存与读取时才会被处理。
-- 有效命中时按列表逐条重放原版传送：同样用 `oldPosition()` 作落点、同样的 `TeleportTransition`、重置摔落距离与冲量状态、每颗独立 5% 末影螨判定、每颗独立 `hurtServer(..., 5.0F)`、传送门冷却照旧。所有成员处理完才移除代表珍珠；某个 Owner 不合法不会阻止其他人。
-- 合并珍珠只随世界存档保存。Owner 列表写进实体 NBT 的 `CarpetDanMergedOwners`；它们**不会**写进 playerdata，也不会在玩家下线时被移除，所以重启服务器不会刷出重复副本。
-- 代表 Owner 死亡时只移除它对应的成员；代表下线时从仍在线的成员里改选代表。不会因为有成员离开就移除整颗珍珠。
-
-与原版的已知差异：所有 Owner 共享代表珍珠的那一次 raycast 结果；`EntityTickList` 的执行顺序也可能让合并珍珠对冻结 TNT、矿车等实体的反应与分开的珍珠略有不同。
-
-- Type: `Double`（格/tick）
+- Type: `Double`
 - Default: `-1.0`
+- Options: `-1.0` 或任意非负数字（格/tick）
 - Categories: `dan`
-
-```text
-/carpet mergePearl -1    # 永不合并（默认）
-/carpet mergePearl 0     # 任何速度都合并，包括静止珍珠
-/carpet mergePearl 2.0   # 只合并速度 ≥ 2 格/tick 的珍珠
-```
-
-规则值在珍珠入索引时读取，切换后立刻生效。改回 `-1` 会停止新的合并，但不会丢弃已合并的珍珠：它们保留 Owner 列表，仍会传送所有 Owner。除 `-1` 以外的负数会被拒绝。只装服务端即可。
 
 ## OldXpFarm
 
-1.21.1 中，愤怒的僵尸猪人每 tick 会在 AI 步骤把 `lastHurtByPlayerTime` 刷新为当前 tick，因此即使之后被非玩家来源杀死，也会被算作玩家击杀并掉落经验。26.3 删除了这次赋值，而 `LivingEntity#dropExperience` 仍要求 `lastHurtByPlayerMemoryTime > 0` 或“始终掉经验”的实体。本规则恢复 1.21.1 的赋值：猪人愤怒时把 `lastHurtByPlayerMemoryTime` 刷新为 `tickCount`，非玩家击杀也会掉正常经验（成年无装备为 5 XP）。同一个记忆字段在 26.3 也用于战利品表的 `playerKilled` 判定，因此 1.21.1 的该副作用一并保留。
-
-本规则同时取消僵尸系随机首领（leader）判定。26.3 原版 `Zombie#handleAttributes` 可用 `random.nextFloat() < difficultyModifier * 0.05` 把僵尸系生物晋升为首领，获得 `+0.5` 到 `+0.75` 的增援概率并乘以最大生命值（2–5 倍）；开启后该随机判定强制失败，不再生成新的首领。已经存在的首领不会改变。
+恢复旧版愤怒僵尸猪人的经验行为：愤怒僵尸猪人被击杀时，即使不是玩家击杀也会沿旧版赋值路径产生经验；同时取消僵尸系随机首领的额外附魔/装备加成。只改变规则明确控制的部分；普通僵尸/猪人战利品、玩家击杀时的经验与物品区别，以及其他僵尸猪人 AI 保持不变。规则开启时刷新记忆 `lastHurtByPlayerMemoryTime`，避免 100 tick 超时；不会伪造玩家攻击者。关闭规则后记忆按原版递减。这是 26.3 的适配，不保证与每个历史旧版本快照完全一致。
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`、`false`
 - Categories: `dan`
-
-```text
-/carpet OldXpFarm false   # 26.3 原版：愤怒猪人仍需玩家记功；允许首领
-/carpet OldXpFarm true    # 1.21.1 愤怒猪人经验；不再生成首领
-```
-
-规则在 AI 步骤和属性初始化时读取，游戏内切换对新 AI tick 和新生成的生物立即生效。只装服务端即可。

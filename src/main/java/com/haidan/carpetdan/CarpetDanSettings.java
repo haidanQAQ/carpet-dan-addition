@@ -10,17 +10,18 @@ public final class CarpetDanSettings {
     }
 
     /**
-     * Cached threshold for {@code TNTchunkloading}. -1 means the rule is off. Kept in sync by
-     * {@link TntChunkLoadingValidator} and by {@link #tntChunkLoadingThreshold()}, which only
-     * re-parses when the rule string changes, so the TNT tick path never calls Double.parseDouble.
+     * Cached threshold for {@code TNTchunkloading}. -1 means the rule is off. The validator only
+     * validates; {@link #tntChunkLoadingThreshold()} owns the cache and re-parses only when the
+     * rule string changes, so the TNT tick path never calls Double.parseDouble.
      */
-    public static double tntChunkLoadingThreshold = -1.0D;
+    private static double tntChunkLoadingThreshold = -1.0D;
     private static String tntChunkLoadingLastSeen = null;
 
     /**
      * false  - off: no chunk-loading logic runs.
-     * number - primed TNT whose horizontal speed exceeds this many blocks/tick places an 80 gt
-     *          loading ticket (ender-pearl equivalent) on its current chunk every tick.
+     * number - primed TNT whose combined horizontal speed sqrt(vx^2 + vz^2) is strictly greater
+     *          than this many blocks/tick places an 80 gt loading ticket (ender-pearl equivalent)
+     *          on its current chunk every tick. The next chunk is not predicted.
      *
      * <p>Any non-negative finite double is accepted, e.g. 0, 0.5, 1.25, 10. The listed options are
      * only for tab completion.</p>
@@ -36,13 +37,11 @@ public final class CarpetDanSettings {
         @Override
         public String validate(CommandSourceStack source, CarpetRule<String> currentRule, String newValue, String string) {
             if ("false".equalsIgnoreCase(newValue)) {
-                tntChunkLoadingThreshold = -1.0D;
                 return "false";
             }
             try {
                 double value = Double.parseDouble(newValue);
                 if (Double.isFinite(value) && value >= 0.0D) {
-                    tntChunkLoadingThreshold = value;
                     return newValue;
                 }
             } catch (NumberFormatException ignored) {
@@ -69,6 +68,12 @@ public final class CarpetDanSettings {
         return tntChunkLoadingThreshold;
     }
 
+    /** Resets server-local caches when a new server starts. */
+    public static void resetRuntimeCaches() {
+        tntChunkLoadingLastSeen = null;
+        tntChunkLoadingThreshold = -1.0D;
+    }
+
     public static double parseTntChunkLoadingThreshold(String value) {
         if (value == null || "false".equalsIgnoreCase(value)) {
             return -1.0D;
@@ -83,8 +88,10 @@ public final class CarpetDanSettings {
 
     /**
      * false - vanilla 1.16+ behaviour: treasure only with an open water area.
-     * true  - old behaviour: ignore the open water requirement, treasure chance stays 5%.
-     * imba  - only the treasure loot table: no fish, no junk.
+     * true  - during a vanilla fishing hook's loot roll only, treat an explicit
+     *         in_open_water=true condition as satisfied; the normal root table and luck weights
+     *         still choose fish/junk/treasure; other predicates and progress conditions remain.
+     * imba  - use the treasure loot table only: no fish, no junk.
      */
     @Rule(categories = {"dan"}, options = {"false", "true", "imba"})
     public static String fishingTreasureNoOpenWater = "false";
@@ -106,75 +113,83 @@ public final class CarpetDanSettings {
     public static boolean crispydeepslate = false;
 
     /**
-     * float       - vanilla 26.2+: PrimedTnt.tick() scales its velocity by Entity#getAirDrag(),
-     *               a float 0.98F that is widened to double for the scale() call.
-     * doublefloat - pre-26.2 precision: the scale argument is the exact double literal 0.98D.
+     * float       - keep PrimedTnt.tick()'s vanilla float 0.98F widened to double.
+     * doublefloat - replace only that exact widened 0.98F value with the double literal 0.98D;
+     *               a value already changed by another mod is left untouched.
      */
     @Rule(categories = {"dan"}, options = {"float", "doublefloat"})
     public static String TNTdrag = "float";
 
     /**
      * false - vanilla: bots and players push each other.
-     * true  - Carpet fake players (bots) and players no longer push each other,
-     *         so a bot stays where it was placed when a player walks into it.
+     * true  - cancel Entity.push when both entities are players and at least one is a fake
+     *         player (player<->bot and bot<->bot, both directions). Non-player entities can still
+     *         push bots, and collision/crowding shapes are unchanged.
      */
     @Rule(categories = {"dan"})
     public static boolean botnoclip = false;
 
     /**
      * false - vanilla: bots keep whatever they are holding.
-     * true  - when a bot picks up a tool, compare it with the main hand tool:
-     *         1) if exactly one of them has Mending, switch to that one;
-     *         2) otherwise switch if the picked tool has a higher total enchantment
-     *            level, where every curse level counts as -10.
-     *         Also, when the held tool has 10% durability or less left (minimum 1 point),
-     *         swap it for the same tool with the most durability in the inventory.
+     * true  - when a bot picks up a tool, compare it with the selected tool of the same type:
+     *         1) if exactly one has Mending, switch to that one;
+     *         2) otherwise switch if the picked tool has a higher total enchantment score
+     *            (curse levels count as -10, other levels +1);
+     *         3) equal score falls back to greater max durability.
+     *         Durability replacement scans only inventory/hotbar slots 0-35 (not offhand or
+     *         equipment), triggers at 10% or less (and on a break), requires a 10% durability
+     *         margin unless broken, and preserves offhand/converted-use safety.
      */
     @Rule(categories = {"dan"})
     public static boolean botToolSwap = false;
 
     /**
      * false - vanilla: bats spawn naturally in dark places.
-     * true  - natural bat spawning is disabled; spawn eggs, spawners and
-     *         commands still work. Phantoms are covered by the vanilla
-     *         /gamerule spawn_phantoms.
+     * true  - block natural AMBIENT category spawning in NaturalSpawner; spawn eggs, spawners,
+     *         commands and existing mobs are unchanged, and Carpet spawn-rate multipliers are not
+     *         written or disabled. Phantoms are covered by the vanilla spawn_phantoms gamerule.
      */
     @Rule(categories = {"dan"})
     public static boolean noBatSpawning = false;
 
     /**
      * false - vanilla: aquatic mobs keep spawning naturally.
-     * true  - natural spawning of water_creature (fish, dolphins), water_ambient (squid),
-     *         underground_water_creature and axolotls is disabled through Carpet's spawn rate
-     *         table (the same thing /spawn rates writes to). Existing mobs, spawn eggs,
-     *         spawners and commands are unaffected.
+     * true  - block natural spawning for the four categories WATER_CREATURE (dolphin, squid,
+     *         nautilus), WATER_AMBIENT (fish), UNDERGROUND_WATER_CREATURE (glow squid) and
+     *         AXOLOTLS through the same independent gate as noBatSpawning. Spawn-rate tables,
+     *         Carpet multipliers, existing mobs, spawn eggs, spawners and commands are unaffected.
      */
     @Rule(categories = {"dan"})
     public static boolean noAquaticSpawning = false;
 
     /**
-     * true  - /botmemo is available: save the position, rotation and actions of a bot,
-     *         then restore them later (also spawning the bot if it is offline).
-     * false - the command is disabled.
+     * true  - /botmemo <name> save|run saves/restores position, rotation, game mode, selected
+     *         slot and actions per world under data/carpet-dan-addition/botmemo.json; offline run
+     *         may spawn the bot and applies actions after the 2-tick creation delay.
+     * false - save/run are rejected at execution; /botmemo migrate remains available for the
+     *         legacy config/carpet-dan-addition/botmemo.json. Saves may be lost if not flushed.
      */
     @Rule(categories = {"dan"})
     public static boolean botmemo = true;
 
     /**
-     * true  - /player accepts quoted Unicode names such as "测试".
-     * false - the vanilla name argument is kept (ASCII only).
+     * true  - /player and /botmemo creation accept quoted or unquoted Unicode names such as
+     *         "测试"; suggestions quote only the player-name argument, not arbitrary commands.
+     * false - creation of new Unicode-named bots is rejected, but managing, teleporting,
+     *         dropping, killing or reconnecting an already existing Chinese-named bot still works.
      *
-     * <p>The command tree is built once at startup, so a change takes effect after a restart
-     * or reload.</p>
+     * <p>The commands are always registered and the rule is checked at execution; no restart is
+     * required. No client mod or custom packet is required.</p>
      */
     @Rule(categories = {"dan"})
     public static boolean botChineseName = true;
 
     /**
      * false - vanilla: a dead player's items are scattered on the ground.
-     * true  - a dead player's items are stored in one or two chests at the death spot.
-     *         No protection, no owner label, no experience storage. Chests that do not fit
-     *         inside the world height limits are overwritten into the ground as a last resort.
+     * true  - a dead player's items are stored in one or two real chests (up to 54 stacks)
+     *         placed at the death position or a nearby loaded-column fallback. If placement or
+     *         storage fails, remaining items are safely dropped instead of deleted; dangerous or
+     *         unsupported spots are avoided. No owner, protection, lock or experience storage.
      */
     @Rule(categories = {"dan"})
     public static boolean deathchest = false;
@@ -189,33 +204,40 @@ public final class CarpetDanSettings {
 
     /**
      * false - vanilla: a trade locks after its max uses.
-     * true  - villagers and wandering traders never run out of trades: the used count is
-     *         frozen, so every offer stays available forever and demand never grows.
+     * true  - freeze trade uses and demand for villagers and wandering traders: cancels
+     *         increaseUses/updateDemand/resetUses/setToOutOfStock and reports no out-of-stock.
+     *         Reputation/Hero/prices/XP stay independent; client network copies encode uses=0,
+     *         maxUses=Integer.MAX_VALUE without rewriting saved offers; turning off restores vanilla.
      */
     @Rule(categories = {"dan"})
     public static boolean villagerneverstoptrading = false;
 
     /**
-     * false - /mergedTNT is disabled.
-     * true  - /mergedTNT <x> <y> <z> [n] [m] spawns a primed TNT that explodes n times, the
-     *         same way mergeTNT does (each extra pass is a separate 4.0F explosion at the
-     *         TNT's position). It works without mergeTNT, mergeTNTPro or mergeTNTMax.
+     * false - /mergeTNT is disabled.
+     * true  - /mergeTNT <pos> [n] [m] (console/command source must have gamemaster permission)
+     *         spawns a primed TNT with n memory-only TNT equivalents. pos is a three-part Vec3
+     *         without integer centering; n positive integer default 1 with no extra business
+     *         limit; m fuse 0..32767 default 80. Extra explosions run synchronously in one tick;
+     *         fuse 0 still needs a tick; tntExplodes=false skips extra explosions.
      */
     @Rule(categories = {"dan"})
     public static boolean mergeTNTdebug = false;
 
     /**
      * false - /summon keeps the vanilla argument lists only.
-     * true  - /summon <entity> <pos> [nbt] <count> spawns <count> entities at once,
-     *         with the UUID field stripped from the template NBT.
+     * true  - /summon <entity> <pos> [nbt] <count> (count positive integer, always registered,
+     *         rule checked at execution) spawns entities one by one, strips UUID from the root
+     *         and nested Passengers only, and stops at the first failure while reporting how
+     *         many were already spawned.
      */
     @Rule(categories = {"dan"})
     public static boolean summoncount = false;
 
     /**
      * false - vanilla beacon pyramid requirements.
-     * true  - a single block of a beacon base material right under the beacon is enough: the
-     *         beacon always reports level 4 and can be powered with one base block.
+     * true  - a single beacon-base block directly under the beacon reports level 4 during the
+     *         normal 80-tick beacon update cycle; effective effects keep their vanilla 340-tick
+     *         duration. Sky/obstruction/block updates and client beam prediction remain vanilla.
      *
      * <p>Behaviour ported from Carpet AMS Addition (easyMaxLevelBeacon).</p>
      */
@@ -224,9 +246,11 @@ public final class CarpetDanSettings {
 
     /**
      * "false" - fake players keep their plain names.
-     * team    - fake players spawned with /player &lt;name&gt; spawn get the suffix "_&lt;team&gt;" and
-     *           are added to a scoreboard team named "&lt;team&gt;" with a "[&lt;team&gt;] " prefix.
-     *           Any non-"false" string is accepted; the listed options are only suggestions.
+     * team    - fake player creation validates the final name (suffix included, length bounds),
+     *           adds "_<team>" and a coloured "[<team>]" prefix, and tracks ownership of the
+     *           scoreboard team. A foreign team with the same name is rejected rather than
+     *           deleted/overwritten; management runs every 20 ticks and existing names are not
+     *           renamed. true/1 and invalid/blank names are rejected.
      *
      * <p>Behaviour ported from Carpet AMS Addition (fancyFakePlayerName).</p>
      */
@@ -245,10 +269,13 @@ public final class CarpetDanSettings {
     public static final class FancyFakePlayerNameValidator extends Validator<String> {
         @Override
         public String validate(CommandSourceStack source, CarpetRule<String> currentRule, String newValue, String string) {
-            if (newValue == null) {
+            if (newValue == null || newValue.isBlank()) {
                 return null;
             }
             if ("true".equalsIgnoreCase(newValue) || "1".equals(newValue)) {
+                return null;
+            }
+            if (!FancyFakePlayerName.isValidNamePart(newValue)) {
                 return null;
             }
             return newValue;
@@ -256,7 +283,7 @@ public final class CarpetDanSettings {
 
         @Override
         public String description() {
-            return "Use 'false' to disable, or a team name such as 'bot' (not true/1)";
+            return "Use 'false' to disable, or a team name such as 'bot' (not true/1, no whitespace or control characters)";
         }
     }
 
@@ -338,9 +365,10 @@ public final class CarpetDanSettings {
 
     /**
      * false - vanilla golden carrot.
-     * true  - can be eaten at full hunger, grants the Golden Apple effects and cures weakened
-     *         zombie villagers.
-     * ultra - same, but grants the Enchanted Golden Apple effects.
+     * true  - can be eaten at full hunger by non-spectators; Golden Apple effects (Regeneration II
+     *         5s, Absorption I 120s); cures weakened zombie villagers.
+     * ultra - same eating/curing support with Enchanted Golden Apple effects (Regeneration II 20s,
+     *         Absorption IV 120s, Resistance I 300s, Fire Resistance I 300s).
      *
      * <p>The item prototype is never modified: every check reads this field at runtime, so a
      * {@code /carpet usefulgoldencarrot ...} change takes effect immediately.</p>
@@ -358,18 +386,17 @@ public final class CarpetDanSettings {
 
     /**
      * -1   - vanilla: every block keeps its own blast resistance.
-     * 0-16 - every block whose vanilla blast resistance is 17.0 or higher (obsidian, ancient
-     *        debris, a netherite block, reinforced deepslate, an enchanting table, a respawn
-     *        anchor, an ender chest, ...) reports this resistance instead, so a normal TNT
-     *        blast destroys it. Bedrock, the three anvils, the end portal frame, the end portal
-     *        and the end gateway keep their vanilla resistance, because losing them would break
-     *        the world or the way back.
+     * 0-16 - for explosions whose direct source is a primed TNT, a block whose own and total
+     *        vanilla explosion resistance are both at least 17 reports the configured resistance
+     *        unless it is in the exemption set (bedrock, anvils, end portal frame/portal/gateway,
+     *        command blocks, barrier, structure block, jigsaw, light, test blocks). Fluid
+     *        resistance (water/lava 100), custom damage calculators and non-TNT explosions are
+     *        preserved; the effective value is max(configured, fluid resistance). Exempt blocks,
+     *        resistance getters and subclass delegation remain vanilla. Value 0 is not a guarantee
+     *        of destruction, and 0.5 is not "almost stone".
      *
-     * <p>Values above 16 are rejected on purpose: they would <em>raise</em> the resistance of
-     * the blocks at the low end of that range, which is the opposite of the rule's job.</p>
-     *
-     * <p>Behaviour ported from Carpet AMS Addition (enhancedWorldEater, removed from AMS
-     * master); this is a fresh implementation for Minecraft 26.3.</p>
+     * <p>17 is the mod's threshold, not a vanilla constant; values above 16 are rejected because
+     * they could raise resistance. This is a fresh 26.3 implementation of the removed AMS idea.</p>
      */
     @Rule(
             categories = {"dan"},
@@ -407,9 +434,10 @@ public final class CarpetDanSettings {
     /**
      * Distance (in blocks) at which a lead snaps.
      *
-     * <p>0 means the lead never breaks, no matter how far the holder and the leashed entity
-     * drift apart. Any positive value replaces vanilla's 12-block snap distance; the 6-block
-     * elastic pull is left untouched.</p>
+     * <p>12 passes the entity's original snap distance through (so a happy ghast can keep 16 and
+     * third-party overrides survive). 0 only removes normal distance snapping; release, cutting,
+     * death and invalidation still break the lead. Positive values replace the snap distance;
+     * the 6-block elastic pull is untouched and no long-range chunk search is added.</p>
      */
     @Rule(
             categories = {"dan"},
@@ -431,18 +459,26 @@ public final class CarpetDanSettings {
     }
 
     /**
-     * The snap distance the leash code should use. {@link Double#MAX_VALUE} means "never".
+     * Applies {@code leashbreakLength} to the distance reported by the leashed entity.
+     *
+     * <p>12 is the vanilla default and must pass the entity's own value through unchanged:
+     * entities and mods may use a different snap distance (for example a happy ghast's 16
+     * blocks). 0 means the lead never snaps; positive values replace the reported distance.</p>
      */
-    public static double leashSnapDistance() {
-        return leashbreakLength <= 0 ? Double.MAX_VALUE : (double) leashbreakLength;
+    public static double leashSnapDistance(double original) {
+        if (leashbreakLength == 12) {
+            return original;
+        }
+        return leashbreakLength == 0 ? Double.MAX_VALUE : (double) leashbreakLength;
     }
 
     /**
      * false - vanilla: using a firework rocket while gliding calls
      *         {@code Entity#dropAllLeashConnections}, which drops every lead the player holds
-     *         and also the lead the player is tied to. The leads snap.
-     * true  - that call is skipped: the firework still boosts the player, but nothing is
-     *         dropped and the lead-break sound is not played either.
+     *         and also the lead the player is tied to.
+     * true  - that active-drop call is skipped: the firework still boosts the player with leads
+     *         kept attached. Normal over-distance snapping, cutting, riding, death and
+     *         invalidation still apply; this does not disable leashbreakLength.
      */
     @Rule(categories = {"dan"})
     public static boolean leashableFirework = false;
@@ -454,13 +490,12 @@ public final class CarpetDanSettings {
     /**
      * false - vanilla: a nether portal only rolls its zombified piglin spawn when a player is
      *         close enough for natural spawning (128 blocks horizontally, spectators excluded).
-     * true  - that last check is skipped. As long as the portal's chunk is loaded and receives
-     *         random ticks, the portal can attempt a spawn; every other condition is unchanged
-     *         (spawn-monsters, difficulty, the nether-portal dimension attribute, the 1/2000
-     *         roll, the block below and the space above).
-     *
-     * <p>The rule does not load chunks and does not make unloaded portals tick, so a portal in
-     * an unloaded or non-entity-ticking chunk still never spawns anything.</p>
+     * true  - only that player-distance check is skipped. Loaded chunk, vanilla random tick
+     *         (nextInt(2000) < difficultyId), entity-tick level and all other requirements remain;
+     *         loaded is not guaranteed to tick. Peaceful none, Easy 1/2000, Normal 2/2000,
+     *         Hard 3/2000. No-player spawning and disappearance are separate vanilla behaviors;
+     *         the rule adds no chunk tickets. NETHER_PORTAL_SPAWNS_PIGLINS is true in overworld
+     *         dimension types and absent in the Nether, so test overworld portals.</p>
      */
     @Rule(categories = {"dan"})
     public static boolean portalSpawningNoPlayerCheck = false;
@@ -477,13 +512,13 @@ public final class CarpetDanSettings {
      * stand still; a positive value merges only pearls whose delta-movement length is at least
      * that value (inclusive).</p>
      *
-     * <p>Only pearls in the same dimension with bit-identical position and motion merge (exact
-     * comparison, no epsilon or distance tolerance), so ordinary gameplay pearls almost never
-     * merge; this is aimed at pearl cannons and pearl-storage setups where several pearls are
-     * copied with identical position and motion. The merged pearl runs the physics once and, on
-     * a valid hit, replays the vanilla teleport for every stored owner. Setting the value back to
-     * -1 stops new merges; existing merged pearls keep their owner lists and still teleport every
-     * owner, so no owner is ever dropped.</p>
+     * <p>Only pearls in the same dimension with bit-identical position and motion (exact
+     * comparison, no tolerance) and a compatible collision state merge. A merged group runs one
+     * physics step and one raycast per tick; on a hit it teleports all valid distinct stored
+     * owners (duplicate owners do not duplicate targets). All-offline members are not guaranteed
+     * to teleport and a full reconnect does not necessarily wake every old member; shared flight
+     * is not guaranteed to match separate vanilla physics exactly. Setting the value back to -1
+     * stops new merges while existing groups keep their owner lists and maintenance.</p>
      */
     @Rule(
             categories = {"dan"},
@@ -520,11 +555,12 @@ public final class CarpetDanSettings {
 
     /**
      * false - vanilla 26.3: angry zombified piglins only drop XP for player-attributed kills,
-     *         and zombie-family mobs can roll the leader bonus (up to 5x max health).
-     * true  - restores the 1.21.1 angry-piglin behavior and disables the random zombie leader
-     *         bonus. Angry piglins set lastHurtByPlayerMemoryTime = tickCount, exactly like
-     *         1.21.1's lastHurtByPlayerTime = tickCount; the old playerKilled loot-table side
-     *         effect is intentionally kept.
+     *         and zombie-family mobs can roll the random leader bonus.
+     * true  - restores the legacy angry-piglin XP assignment behavior (non-player kills can
+     *         grant XP) and disables random zombie leader bonuses. The player-attribution memory
+     *         is refreshed while active; player-kill XP/loot distinctions remain, with the
+     *         intended legacy loot-flag side effect. This is a 26.3 adaptation, not a claim to
+     *         reproduce every historical version snapshot.
      */
     @Rule(categories = {"dan"})
     public static boolean OldXpFarm = false;

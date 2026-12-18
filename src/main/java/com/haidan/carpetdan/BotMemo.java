@@ -24,6 +24,15 @@ public record BotMemo(ResourceKey<Level> dimension,
                       GameType gameType,
                       ActionData actions) {
 
+    public boolean isValid() {
+        return dimension != null
+                && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)
+                && Float.isFinite(yaw) && Float.isFinite(pitch)
+                && gameType != null
+                && actions != null
+                && actions.isValid();
+    }
+
     public record ActionEntry(String type, int limit, int interval, int offset, boolean isContinuous) {
     }
 
@@ -54,34 +63,73 @@ public record BotMemo(ResourceKey<Level> dimension,
                     List.copyOf(entries));
         }
 
-        public void apply(EntityPlayerActionPack pack) {
+        public boolean isValid() {
+            if (actions == null || !Float.isFinite(forward) || !Float.isFinite(strafing)) {
+                return false;
+            }
+            for (ActionEntry entry : actions) {
+                if (!isValidEntry(entry)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * Replaces the pack only after all entries have been validated, so an invalid
+         * saved action can never erase the bot's working actions first.
+         */
+        public boolean apply(EntityPlayerActionPack pack) {
+            if (!isValid()) {
+                return false;
+            }
             pack.stopAll();
             pack.setSneaking(sneaking);
             pack.setSprinting(sprinting);
             pack.setForward(forward);
             pack.setStrafing(strafing);
             for (ActionEntry entry : actions) {
-                ActionType type;
-                try {
-                    type = ActionType.valueOf(entry.type());
-                } catch (IllegalArgumentException e) {
-                    continue;
+                Action action = recreate(entry);
+                if (action == null) {
+                    return false;
                 }
-                pack.start(type, recreate(entry));
+                pack.start(ActionType.valueOf(entry.type()), action);
             }
+            return true;
+        }
+
+        public static boolean isValidEntry(ActionEntry entry) {
+            if (entry == null || entry.type() == null || entry.type().isBlank()) {
+                return false;
+            }
+            try {
+                ActionType.valueOf(entry.type());
+            } catch (IllegalArgumentException e) {
+                return false;
+            }
+            if (entry.isContinuous()) {
+                return entry.limit() == -1 && entry.interval() == 1 && entry.offset() == 0;
+            }
+            if (entry.limit() == 1) {
+                return entry.interval() == 1 && entry.offset() == 0;
+            }
+            return entry.limit() == -1
+                    && entry.interval() > 0
+                    && entry.offset() >= 0
+                    && entry.offset() < entry.interval();
         }
 
         private static Action recreate(ActionEntry entry) {
+            if (!isValidEntry(entry)) {
+                return null;
+            }
             if (entry.isContinuous()) {
                 return Action.continuous();
-            }
-            if (entry.interval() > 0) {
-                return Action.interval(entry.interval(), entry.offset());
             }
             if (entry.limit() == 1) {
                 return Action.once();
             }
-            return Action.continuous();
+            return Action.interval(entry.interval(), entry.offset());
         }
 
         private static boolean readActionFlag(Action action, String name) {

@@ -20,11 +20,4 @@ public abstract class DeathChestMixin {
             DeathChestHandler.capture(player, level);
         }
     }
-
-    @Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
-    private void dan$placeDeathChest(ServerLevel level, DamageSource source, CallbackInfo ci) {
-        if ((Object) this instanceof ServerPlayer player) {
-            DeathChestHandler.place(player);
-        }
-    }
 }

@@ -10,6 +10,9 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,6 +41,18 @@ public abstract class ProjectileMergePearlMixin implements PearlOwnerAccess {
     @Shadow
     protected abstract void setOwner(@Nullable EntityReference<Entity> owner);
 
+    @Shadow
+    private boolean leftOwner;
+
+    @Shadow
+    protected abstract void onHitEntity(EntityHitResult hitResult);
+
+    @Shadow
+    protected abstract void onHitBlock(BlockHitResult hitResult);
+
+    @Shadow
+    protected abstract void onRedirectProjectile(Projectile hitProjectile);
+
     @Override
     public @Nullable UUID carpetdan$pearlOwnerUuid() {
         return this.owner == null ? null : this.owner.getUUID();
@@ -49,9 +64,30 @@ public abstract class ProjectileMergePearlMixin implements PearlOwnerAccess {
         this.setOwner(uuid == null ? null : EntityReference.of(uuid));
     }
 
+    @Override
+    public boolean carpetdan$hasLeftOwner() {
+        return this.leftOwner;
+    }
+
+    @Override
+    public void carpetdan$invokeOnHitEntity(EntityHitResult hitResult) {
+        this.onHitEntity(hitResult);
+    }
+
+    @Override
+    public void carpetdan$invokeOnHitBlock(BlockHitResult hitResult) {
+        this.onHitBlock(hitResult);
+    }
+
+    @Override
+    public void carpetdan$invokeOnRedirectProjectile(Projectile projectile) {
+        this.onRedirectProjectile(projectile);
+    }
+
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void carpetdan$saveMergedOwners(ValueOutput output, CallbackInfo ci) {
-        if (!((Object) this instanceof ThrownEnderpearl pearl)) {
+        if (!((Object) this instanceof ThrownEnderpearl pearl)
+                || !(pearl.level() instanceof ServerLevel)) {
             return;
         }
         List<UUID> owners = MergedPearlTracker.owners(pearl);
@@ -62,7 +98,8 @@ public abstract class ProjectileMergePearlMixin implements PearlOwnerAccess {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void carpetdan$readMergedOwners(ValueInput input, CallbackInfo ci) {
-        if (!((Object) this instanceof ThrownEnderpearl pearl)) {
+        if (!((Object) this instanceof ThrownEnderpearl pearl)
+                || !(pearl.level() instanceof ServerLevel)) {
             return;
         }
         input.read(MergedPearlTracker.OWNERS_TAG, Codec.list(UUIDUtil.CODEC))

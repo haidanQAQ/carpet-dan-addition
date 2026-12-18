@@ -2,10 +2,12 @@ package com.haidan.carpetdan;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +59,8 @@ public final class MergedPearlTracker {
 
     private static final int FLAG_NO_GRAVITY = 1;
     private static final int FLAG_IN_WATER = 2;
+    private static final int FLAG_LEFT_OWNER = 4;
+    private static final int FLAG_PORTAL_COOLDOWN = 8;
 
     /** Owner list per merged pearl (more than one entry = merged). Weak so unloaded pearls are not pinned. */
     private static final Map<ThrownEnderpearl, List<UUID>> OWNERS = new WeakHashMap<>();
@@ -62,26 +68,143 @@ public final class MergedPearlTracker {
     /** Last merge-index key of a pearl, so a moved pearl can drop its old entry. */
     private static final Map<ThrownEnderpearl, PearlKey> KEYS = new WeakHashMap<>();
 
-    /** Exact position + motion -> pearl, per level. */
-    private static final Map<ServerLevel, Map<PearlKey, ThrownEnderpearl>> INDEX = new WeakHashMap<>();
+    /** Exact position + motion + collision stage -> pearl, per level. */
+    private static final Map<ServerLevel, Map<PearlKey, IndexEntry>> INDEX = new WeakHashMap<>();
+
+    /** Monotonic entity-tick round per level; entries from an older round are not reused. */
+    private static final Map<ServerLevel, Long> ROUNDS = new WeakHashMap<>();
+
+    /** The currently running server, if any. Set by the extension after worlds are loaded. */
+    private static @Nullable MinecraftServer activeServer;
+    private static boolean serverClosing;
+
+    /** The hit replay currently running on this thread, if any (the server ticks on one thread). */
+    private static final ThreadLocal<@Nullable ReplayContext> CURRENT_REPLAY = new ThreadLocal<>();
+
+    private record IndexEntry(ThrownEnderpearl pearl, long round) {
+    }
 
     private MergedPearlTracker() {
     }
 
     /**
+     * Called from the extension's {@code onServerLoadedWorlds}. State belongs to one server/save
+     * lifecycle and is never carried over from a previous server.
+     */
+    public static void onServerStarted(MinecraftServer server) {
+        if (activeServer != null && activeServer != server) {
+            clearAll();
+        }
+        activeServer = server;
+        serverClosing = false;
+        ROUNDS.clear();
+        INDEX.clear();
+    }
+
+    /** Called at server shutdown start: stop merging/indexing but keep owner data readable for saves. */
+    public static void onServerClosed(MinecraftServer server) {
+        if (activeServer == server) {
+            serverClosing = true;
+            INDEX.clear();
+            ROUNDS.clear();
+        }
+    }
+
+    /** Called after the server has finished saving and closing worlds; release all server-bound state. */
+    public static void onServerDoneClosing(MinecraftServer server) {
+        if (activeServer == server) {
+            clearAll();
+            activeServer = null;
+            serverClosing = false;
+        }
+    }
+
+    private static void clearAll() {
+        OWNERS.clear();
+        KEYS.clear();
+        INDEX.clear();
+        ROUNDS.clear();
+        CURRENT_REPLAY.remove();
+    }
+
+    private static boolean belongsToActiveServer(ThrownEnderpearl pearl) {
+        return pearl.level() instanceof ServerLevel level
+                && activeServer != null
+                && activeServer == level.getServer();
+    }
+
+    private static boolean belongsToRunningServer(ThrownEnderpearl pearl) {
+        return belongsToActiveServer(pearl) && !serverClosing;
+    }
+
+    /** Called on the server thread at the start of each ServerLevel tick. */
+    public static void onLevelTick(ServerLevel level) {
+        if (activeServer == null || serverClosing || activeServer != level.getServer()) {
+            return;
+        }
+        ROUNDS.merge(level, 1L, Long::sum);
+    }
+
+    private static long currentRound(ServerLevel level) {
+        Long round = ROUNDS.get(level);
+        return round == null ? 0L : round;
+    }
+
+    /**
+     * Records owners removed from the live list by a synchronous death callback during one hit
+     * replay. A death callback may restore a fake player's health and schedule its disconnect for a
+     * later tick, so re-checking the entity alone is not enough to honor D-03 for duplicate UUIDs.
+     */
+    public static final class ReplayContext {
+        private final ThrownEnderpearl pearl;
+        private final @Nullable ReplayContext parent;
+        private final Set<UUID> removedOwners = new HashSet<>();
+
+        private ReplayContext(ThrownEnderpearl pearl, @Nullable ReplayContext parent) {
+            this.pearl = pearl;
+            this.parent = parent;
+        }
+    }
+
+    /** Starts a replay scope for {@code pearl}; returns the previous scope so it can be restored. */
+    public static @Nullable ReplayContext beginReplay(ThrownEnderpearl pearl) {
+        ReplayContext previous = CURRENT_REPLAY.get();
+        CURRENT_REPLAY.set(new ReplayContext(pearl, previous));
+        return previous;
+    }
+
+    public static void endReplay(@Nullable ReplayContext previous) {
+        if (previous == null) {
+            CURRENT_REPLAY.remove();
+        } else {
+            CURRENT_REPLAY.set(previous);
+        }
+    }
+
+    /**
      * Exact merge key. Positions and motion are compared bit-for-bit; there is deliberately no
      * epsilon, distance or speed tolerance, so ordinary gameplay pearls almost never merge.
+     * Collision behaviour is folded into the key as well: the vanilla collision margin saturates
+     * at tickCount 8, {@code leftOwner} changes the owner/vehicle exclusion, and portal cooldown
+     * changes what the hit copies to its owners.
      */
-    public record PearlKey(long x, long y, long z, long mx, long my, long mz, int flags) {
+    public record PearlKey(long x, long y, long z, long mx, long my, long mz,
+                           int flags, int collisionStage, int ownerVehicleId) {
     }
 
     public static boolean isMerged(ThrownEnderpearl pearl) {
+        if (!belongsToActiveServer(pearl)) {
+            return false;
+        }
         List<UUID> owners = OWNERS.get(pearl);
         return owners != null && owners.size() > 1;
     }
 
     /** The merged owner list, or {@code null} for a normal single-owner pearl. */
     public static @Nullable List<UUID> owners(ThrownEnderpearl pearl) {
+        if (!belongsToActiveServer(pearl)) {
+            return null;
+        }
         return OWNERS.get(pearl);
     }
 
@@ -92,6 +215,17 @@ public final class MergedPearlTracker {
      */
     public static Set<ThrownEnderpearl> withoutMerged(final Set<ThrownEnderpearl> pearls) {
         if (pearls.isEmpty()) {
+            return pearls;
+        }
+
+        boolean hasMerged = false;
+        for (ThrownEnderpearl pearl : pearls) {
+            if (isMerged(pearl)) {
+                hasMerged = true;
+                break;
+            }
+        }
+        if (!hasMerged) {
             return pearls;
         }
 
@@ -106,17 +240,20 @@ public final class MergedPearlTracker {
 
     /**
      * Called from {@code ThrownEnderpearl.tick()} TAIL. Re-indexes the pearl and merges it with an
-     * identical pearl indexed earlier this tick, if there is one.
+     * identical pearl that already completed a tick in the same server tick.
      */
     public static void index(ThrownEnderpearl pearl) {
-        if (!(pearl.level() instanceof ServerLevel level)) {
+        if (!(pearl.level() instanceof ServerLevel level) || !belongsToRunningServer(pearl)) {
             return;
         }
 
-        Map<PearlKey, ThrownEnderpearl> index = INDEX.computeIfAbsent(level, ignored -> new HashMap<>());
+        Map<PearlKey, IndexEntry> index = INDEX.computeIfAbsent(level, ignored -> new HashMap<>());
         PearlKey previousKey = KEYS.remove(pearl);
         if (previousKey != null) {
-            index.remove(previousKey, pearl);
+            IndexEntry oldEntry = index.get(previousKey);
+            if (oldEntry != null && oldEntry.pearl == pearl) {
+                index.remove(previousKey);
+            }
         }
 
         if (!CarpetDanSettings.mergePearlAllowsSpeed(pearl.getDeltaMovement().length())) {
@@ -124,44 +261,71 @@ public final class MergedPearlTracker {
             // unindexed so it can neither start nor join a merge.
             return;
         }
+        if (ownerUuid(pearl) == null) {
+            // D-04: ownerless pearls never participate in merging.
+            return;
+        }
 
         PearlKey key = keyOf(pearl);
+        if (key == null) {
+            return;
+        }
+        long round = currentRound(level);
 
-        ThrownEnderpearl candidate = index.get(key);
-        if (candidate != null && candidate != pearl) {
-            // The entry may be stale if the pearl moved without ticking (frozen in a weak-load chunk).
-            if (candidate.isRemoved() || !key.equals(keyOf(candidate))) {
-                index.remove(key, candidate);
-                candidate = null;
+        IndexEntry entry = index.get(key);
+        if (entry != null) {
+            ThrownEnderpearl candidate = entry.pearl;
+            if (candidate == pearl) {
+                index.put(key, new IndexEntry(pearl, round));
+                KEYS.put(pearl, key);
+                return;
+            }
+            PearlKey candidateKey = entry.round == round ? keyOf(candidate) : null;
+            if (candidate.isRemoved() || candidateKey == null || !key.equals(candidateKey)) {
+                index.remove(key, entry);
+                entry = null;
             }
         }
 
-        if (candidate == null) {
-            index.put(key, pearl);
+        if (entry == null) {
+            index.put(key, new IndexEntry(pearl, round));
             KEYS.put(pearl, key);
             return;
         }
 
-        merge(pearl, candidate, key, index);
+        merge(pearl, entry.pearl, key, index, round);
     }
 
     private static void merge(ThrownEnderpearl pearl, ThrownEnderpearl other, PearlKey key,
-                              Map<PearlKey, ThrownEnderpearl> index) {
+                              Map<PearlKey, IndexEntry> index, long round) {
         boolean pearlOwned = ownerUuid(pearl) != null;
         boolean otherOwned = ownerUuid(other) != null;
         // Keep an owned pearl as the representative, otherwise keep the one indexed first.
         ThrownEnderpearl keep = pearlOwned && !otherOwned ? pearl : other;
         ThrownEnderpearl drop = keep == pearl ? other : pearl;
 
-        List<UUID> merged = new ArrayList<>(ownersOf(keep));
+        List<UUID> merged = mutableOwners(keep);
         merged.addAll(ownersOf(drop));
         OWNERS.put(keep, merged);
         KEYS.put(keep, key);
-        index.put(key, keep);
+        index.put(key, new IndexEntry(keep, round));
 
         KEYS.remove(drop);
         OWNERS.remove(drop);
         drop.discard();
+    }
+
+    private static List<UUID> mutableOwners(ThrownEnderpearl pearl) {
+        List<UUID> owners = OWNERS.get(pearl);
+        if (owners != null) {
+            return owners;
+        }
+        List<UUID> created = new ArrayList<>(2);
+        UUID owner = ownerUuid(pearl);
+        if (owner != null) {
+            created.add(owner);
+        }
+        return created;
     }
 
     private static List<UUID> ownersOf(ThrownEnderpearl pearl) {
@@ -175,12 +339,18 @@ public final class MergedPearlTracker {
 
     /** Called from {@code ThrownEnderpearl.onRemoval} HEAD: drop all state for a removed pearl. */
     public static void onRemoved(ThrownEnderpearl pearl) {
+        if (!(pearl.level() instanceof ServerLevel level)) {
+            return;
+        }
         OWNERS.remove(pearl);
         PearlKey key = KEYS.remove(pearl);
-        if (key != null && pearl.level() instanceof ServerLevel level) {
-            Map<PearlKey, ThrownEnderpearl> index = INDEX.get(level);
+        if (key != null) {
+            Map<PearlKey, IndexEntry> index = INDEX.get(level);
             if (index != null) {
-                index.remove(key, pearl);
+                IndexEntry entry = index.get(key);
+                if (entry != null && entry.pearl == pearl) {
+                    index.remove(key);
+                }
             }
         }
     }
@@ -208,6 +378,9 @@ public final class MergedPearlTracker {
      * pearl keeps refreshing its loading ticket.
      */
     public static void ensureRepresentative(ThrownEnderpearl pearl) {
+        if (!belongsToRunningServer(pearl)) {
+            return;
+        }
         List<UUID> owners = OWNERS.get(pearl);
         if (owners == null || owners.size() <= 1) {
             return;
@@ -236,7 +409,7 @@ public final class MergedPearlTracker {
 
     /** Called from {@code ServerPlayer.die} HEAD. */
     public static void onOwnerDeath(ServerPlayer player, boolean pearlsVanish) {
-        if (!pearlsVanish) {
+        if (!pearlsVanish || OWNERS.isEmpty()) {
             return;
         }
         UUID uuid = player.getUUID();
@@ -256,6 +429,9 @@ public final class MergedPearlTracker {
      * will not be restored from the old player's data (no duplicate pearl).
      */
     public static void onOwnerLogout(ServerPlayer player) {
+        if (OWNERS.isEmpty()) {
+            return;
+        }
         UUID uuid = player.getUUID();
         for (ThrownEnderpearl pearl : snapshot()) {
             List<UUID> owners = OWNERS.get(pearl);
@@ -274,6 +450,15 @@ public final class MergedPearlTracker {
     }
 
     private static void removeOwner(ThrownEnderpearl pearl, List<UUID> owners, UUID uuid) {
+        if (!owners.contains(uuid)) {
+            // Idempotent cleanup: a repeated death/kill/logout callback must not re-run the work.
+            return;
+        }
+        for (ReplayContext context = CURRENT_REPLAY.get(); context != null; context = context.parent) {
+            if (context.pearl == pearl) {
+                context.removedOwners.add(uuid);
+            }
+        }
         boolean wasRepresentative = uuid.equals(ownerUuid(pearl));
         owners.removeIf(uuid::equals);
         if (owners.isEmpty()) {
@@ -309,20 +494,25 @@ public final class MergedPearlTracker {
     }
 
     /**
-     * One vanilla {@code Projectile.onHit} replay: the 0-damage entity hit and the block
-     * {@code onProjectileHit} hook. Called once per merged pearl before every owner is teleported.
+     * One vanilla {@code Projectile.onHit} replay: the redirectable-projectile deflection, the
+     * 0-damage entity hit / block {@code onProjectileHit} hook and the vanilla game event. Called
+     * once per merged pearl before every owner is teleported.
      */
     public static void applyProjectileHit(ThrownEnderpearl pearl, ServerLevel level, HitResult hitResult) {
+        PearlOwnerAccess access = (PearlOwnerAccess) pearl;
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             EntityHitResult entityHit = (EntityHitResult) hitResult;
             Entity hit = entityHit.getEntity();
-            hit.hurt(pearl.damageSources().thrown(pearl, pearl.getOwner()), 0.0F);
+            if (hit.is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && hit instanceof Projectile projectile) {
+                access.carpetdan$invokeOnRedirectProjectile(projectile);
+            }
+            access.carpetdan$invokeOnHitEntity(entityHit);
             level.gameEvent(GameEvent.PROJECTILE_LAND, hitResult.getLocation(), GameEvent.Context.of(pearl, null));
         } else if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockHitResult blockHit = (BlockHitResult) hitResult;
+            access.carpetdan$invokeOnHitBlock(blockHit);
             BlockPos pos = blockHit.getBlockPos();
             BlockState state = level.getBlockState(pos);
-            state.onProjectileHit(level, state, blockHit, pearl);
             level.gameEvent(GameEvent.PROJECTILE_LAND, pos, GameEvent.Context.of(pearl, state));
         }
     }
@@ -349,13 +539,23 @@ public final class MergedPearlTracker {
     public static void teleportAllOwners(ThrownEnderpearl pearl, ServerLevel level, List<UUID> owners) {
         Vec3 teleportPos = pearl.oldPosition();
         boolean playedSound = false;
+        ReplayContext replay = CURRENT_REPLAY.get();
         for (UUID uuid : owners) {
+            if (pearl.isRemoved()) {
+                // A synchronous death callback already discarded the pearl; stop replaying.
+                break;
+            }
+            if (replay != null && replay.pearl == pearl && replay.removedOwners.contains(uuid)) {
+                // D-03: a death callback already removed this UUID from the live owner list; an
+                // identical UUID later in the snapshot must not replay (fake-player die restores HP).
+                continue;
+            }
             Entity owner = resolve(pearl, uuid);
-            if (owner == null || !isAllowedToTeleportOwner(owner, level)) {
+            if (owner == null || owner.isRemoved() || !isAllowedToTeleportOwner(owner, level)) {
                 continue;
             }
             if (owner instanceof ServerPlayer player) {
-                if (!player.connection.isAcceptingMessages()) {
+                if (player.connection == null || !player.connection.isAcceptingMessages()) {
                     continue;
                 }
                 if (pearl.getRandom().nextFloat() < 0.05F
@@ -413,10 +613,25 @@ public final class MergedPearlTracker {
         return new ArrayList<>(OWNERS.keySet());
     }
 
-    private static PearlKey keyOf(ThrownEnderpearl pearl) {
+    private static @Nullable PearlKey keyOf(ThrownEnderpearl pearl) {
+        if (ownerUuid(pearl) == null) {
+            return null;
+        }
         Vec3 pos = pearl.position();
         Vec3 motion = pearl.getDeltaMovement();
-        int flags = (pearl.isNoGravity() ? FLAG_NO_GRAVITY : 0) | (pearl.isInWater() ? FLAG_IN_WATER : 0);
+        boolean leftOwner = ((PearlOwnerAccess) pearl).carpetdan$hasLeftOwner();
+        int flags = (pearl.isNoGravity() ? FLAG_NO_GRAVITY : 0)
+                | (pearl.isInWater() ? FLAG_IN_WATER : 0)
+                | (leftOwner ? FLAG_LEFT_OWNER : 0)
+                | (pearl.isOnPortalCooldown() ? FLAG_PORTAL_COOLDOWN : 0);
+        int ownerVehicleId = 0;
+        if (!leftOwner) {
+            Entity owner = pearl.getOwner();
+            if (owner != null) {
+                Entity root = owner.getRootVehicle();
+                ownerVehicleId = root == null ? 0 : root.getId();
+            }
+        }
         return new PearlKey(
                 Double.doubleToLongBits(pos.x),
                 Double.doubleToLongBits(pos.y),
@@ -424,6 +639,8 @@ public final class MergedPearlTracker {
                 Double.doubleToLongBits(motion.x),
                 Double.doubleToLongBits(motion.y),
                 Double.doubleToLongBits(motion.z),
-                flags);
+                flags,
+                Math.min(pearl.tickCount, 8),
+                ownerVehicleId);
     }
 }

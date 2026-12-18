@@ -31,25 +31,46 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
     @Override
     public void onGameStarted() {
         if (!settingsRegistered) {
-            settingsRegistered = true;
+            int before = CarpetServer.settingsManager.getCarpetRules().size();
             CarpetServer.settingsManager.parseSettingsClass(CarpetDanSettings.class);
-            CarpetDanAddition.LOGGER.info("registered {} carpet rule(s)", CarpetServer.settingsManager.getCarpetRules().size());
+            int added = CarpetServer.settingsManager.getCarpetRules().size() - before;
+            if (added <= 0) {
+                CarpetDanAddition.LOGGER.warn("No carpet rules were registered by {}", CarpetDanAddition.MOD_NAME);
+                return;
+            }
+            settingsRegistered = true;
+            CarpetDanAddition.LOGGER.info("registered {} carpet rule(s)", added);
         }
     }
 
     @Override
     public void onServerLoaded(net.minecraft.server.MinecraftServer server) {
-        BotMemoCommand.loadPersisted();
+        CarpetDanSettings.resetRuntimeCaches();
+        BotMemoCommand.loadPersisted(server);
+    }
+
+    @Override
+    public void onServerLoadedWorlds(net.minecraft.server.MinecraftServer server) {
+        MergedPearlTracker.onServerStarted(server);
     }
 
     @Override
     public void onServerClosed(net.minecraft.server.MinecraftServer server) {
-        BotMemoCommand.savePersisted();
+        BotMemoCommand.onServerClosed(server);
+        MergedPearlTracker.onServerClosed(server);
+        MergedTntTracker.clear(server);
+    }
+
+    /** Called from the stopServer TAIL mixin after worlds and saved data have finished closing. */
+    public static void onServerDoneClosing(net.minecraft.server.MinecraftServer server) {
+        BotMemoCommand.onServerDoneClosing(server);
+        MergedPearlTracker.onServerDoneClosing(server);
+        MergedTntTracker.clear(server);
+        FancyFakePlayerName.onServerStopped();
     }
 
     @Override
     public void onTick(net.minecraft.server.MinecraftServer server) {
-        SpawnRateControl.tick();
         FancyFakePlayerName.tick(server);
     }
 

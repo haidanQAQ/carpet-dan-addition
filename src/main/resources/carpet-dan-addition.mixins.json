@@ -15,30 +15,31 @@
     "FishingHookMixin",
     "FishingHookPredicateMixin",
     "FireworkRocketUseMixin",
-    "ItemStackMixin",
     "ItemEntityToolSwapMixin",
     "LeashableMixin",
     "LivingEntityBotMixin",
+    "LivingEntityBotToolSwapMixin",
     "LivingEntityOldXpFarmMixin",
     "MerchantOfferMixin",
+    "MinecraftServerMixin",
+    "NaturalSpawnerGateMixin",
     "NetherPortalBlockMixin",
+    "PlayerBotToolSwapMixin",
     "PlayerCommandMixin",
-    "PlayerChineseNameGateMixin",
     "PlayerListMergePearlMixin",
     "PlayerListTickMixin",
     "PrimedTntMixin",
     "ProjectileMergePearlMixin",
+    "ServerLevelMixin",
+    "ServerPlayerGameModeBotToolSwapMixin",
     "ServerPlayerMergePearlMixin",
-    "SuggestionQuotingMixin",
     "ThrownEnderpearlMixin",
     "ToolDurabilitySwapMixin",
     "ZombieOldXpFarmMixin",
     "ZombieVillagerMixin",
     "ZombifiedPiglinOldXpFarmMixin"
   ],
-  "client": [
-    "ClientSuggestionQuotingMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

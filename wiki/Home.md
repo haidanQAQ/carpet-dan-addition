@@ -6,12 +6,12 @@ Carpet Dan Addition is a Carpet addon for Minecraft 26.3+. Every rule is in the 
 
 ## Installation
 
-- Minecraft 26.3
-- Fabric Loader 0.19.5 or newer
-- Fabric Carpet 26.3 or newer
+- Minecraft 26.3 (`>=26.3 <26.4`)
+- Fabric Loader 0.20.1 or newer (built against 0.20.1)
+- Fabric Carpet 26.3 (`>=26.3 <26.4`; built against v26.3)
 - Java 25
 
-Put the jar in `mods/`. The rules run on the server. Installing the mod on the client is optional; it is only needed for quoted Unicode name suggestions in `/player` and `/tp`.
+Put the jar in `mods/`. The rules run on the server and need no client-side rule state. Installing the mod on the client is optional; there is no custom packet or client-only feature that another installed copy is required for.
 
 ## Documentation
 

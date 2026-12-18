@@ -10,6 +10,7 @@ base {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = 'JitPack'
         url = 'https://jitpack.io'
@@ -31,6 +32,9 @@ dependencies {
 
     implementation("net.fabricmc:fabric-loader:${project.loader_version}")
 
+    // Fabric Loader bundles MixinExtras at runtime; compile only so we do not ship a duplicate copy.
+    compileOnly("io.github.llamalad7:mixinextras-fabric:${project.mixin_extras_version}")
+
     // Carpet 26.3 (JitPack develop branch build, same source of truth as CCA/TIS)
     implementation("com.github.gnembon:fabric-carpet:${project.carpet_version}") {
         transitive = false
@@ -43,7 +47,8 @@ processResources {
             'name'               : project.mod_name,
             'version'            : project.version,
             'minecraft'          : project.minecraft_dependency,
-            'loader'             : project.loader_version
+            'loader'             : project.loader_dependency,
+            'carpet'             : project.carpet_dependency
     ]
 
     inputs.properties(data)

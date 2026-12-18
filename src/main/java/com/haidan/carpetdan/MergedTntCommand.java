@@ -7,10 +7,12 @@ import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -61,12 +63,24 @@ public final class MergedTntCommand {
         ServerLevel level = source.getLevel();
         // Vec3Argument resolves absolute, ~-relative and ^-local coordinates against the source.
         Vec3 pos = Vec3Argument.getVec3(ctx, "pos");
+        if (!Double.isFinite(pos.x) || !Double.isFinite(pos.y) || !Double.isFinite(pos.z)) {
+            source.sendFailure(Component.literal("Invalid TNT position: coordinates must be finite"));
+            return 0;
+        }
+        BlockPos blockPos = BlockPos.containing(pos);
+        if (!Level.isInSpawnableBounds(blockPos) || !level.isInWorldBounds(blockPos)) {
+            source.sendFailure(Component.literal("Invalid TNT position: outside the spawnable world bounds"));
+            return 0;
+        }
         PrimedTnt tnt = new PrimedTnt(level, pos.x, pos.y, pos.z, null);
         // PrimedTnt's constructor gives the entity a small random launch motion; a debug TNT must
         // start exactly at the requested coordinates, so drop that initial velocity.
         tnt.setDeltaMovement(Vec3.ZERO);
         tnt.setFuse(fuse);
-        level.addFreshEntity(tnt);
+        if (!level.addFreshEntity(tnt)) {
+            source.sendFailure(Component.literal("Failed to add TNT to the world"));
+            return 0;
+        }
         MergedTntTracker.set(tnt, count);
         source.sendSuccess(() -> Component.literal(
                 "Summoned TNT with " + count + " TNT-equivalent(s), fuse " + fuse

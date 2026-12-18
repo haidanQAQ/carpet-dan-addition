@@ -1,74 +1,95 @@
 package com.haidan.carpetdan.mixin;
 
-import com.haidan.carpetdan.CarpetDanSettings;
+import com.haidan.carpetdan.FancyFakePlayerName;
+import com.haidan.carpetdan.SuggestionText;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Carpet parses the fake player name with {@link StringArgumentType#word()}, which only accepts
- * {@code [a-zA-Z0-9_]}. Swap it for {@link StringArgumentType#string()} so Unicode names such as
- * {@code 测试} can be used in {@code /player <name> spawn} and the other player subcommands.
+ * Scoped compatibility fixes for Carpet's {@code /player <name> ...} command.
  *
- * <p>The replacement is still a vanilla Brigadier argument type ({@code brigadier:string} with
- * {@code quotable_phrase}), so vanilla clients receive a command tree they already understand.</p>
- *
- * <p>Whether Unicode names are actually allowed is enforced by {@link PlayerChineseNameGateMixin}
- * at execution time, so the {@code botChineseName} rule can be toggled without a restart.</p>
+ * <p>The name argument is changed from {@code word()} to {@code string()} so quoted Unicode
+ * names parse. {@code spawn} and {@code cantSpawn} read the same argument through
+ * {@link ModifyExpressionValue}, and the single {@code .suggests(...)} call gets a provider
+ * wrapper that quotes only player-name suggestions. No other command's argument type or
+ * suggestion provider is touched.</p>
  */
 @Mixin(targets = "carpet.commands.PlayerCommand")
 public class PlayerCommandMixin {
-    private static final Logger LOGGER = LoggerFactory.getLogger("carpet-dan-addition/PlayerCommandMixin");
-
-    @Redirect(
+    @ModifyExpressionValue(
             method = "register",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/brigadier/arguments/StringArgumentType;word()Lcom/mojang/brigadier/arguments/StringArgumentType;"
             )
     )
-    private static StringArgumentType dan$allowUnicodePlayerNames() {
-        LOGGER.info("swapped /player name argument from word() to string() for Unicode names");
+    private static StringArgumentType dan$allowUnicodePlayerNames(StringArgumentType original) {
         return StringArgumentType.string();
     }
 
+    @ModifyArg(
+            method = "register",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/brigadier/builder/RequiredArgumentBuilder;suggests(Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder;"
+            ),
+            index = 0
+    )
+    private static SuggestionProvider<CommandSourceStack> dan$quotePlayerNameSuggestions(
+            SuggestionProvider<CommandSourceStack> original) {
+        return SuggestionText.quotingNameProvider(original);
+    }
+
     /**
-     * fancyFakePlayerName: append "_&lt;team&gt;" to the name used by /player &lt;name&gt; spawn.
-     *
-     * <p>Behaviour ported from Carpet AMS Addition (fancyFakePlayerName); this is a fresh
-     * implementation using a plain redirect instead of MixinExtras.</p>
+     * fancyFakePlayerName: the name used by /player &lt;name&gt; spawn is the same final name in
+     * the validation path and the actual spawn path.
      */
-    @Redirect(
+    @ModifyExpressionValue(
             method = "spawn",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/brigadier/arguments/StringArgumentType;getString(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/lang/String;"
             )
     )
-    private static String dan$fancySpawnName(CommandContext<?> context, String name) {
-        return dan$fancyName(context, name);
+    private static String dan$fancySpawnName(String original) {
+        return FancyFakePlayerName.spawnName(original);
     }
 
-    @Redirect(
+    @ModifyExpressionValue(
             method = "cantSpawn",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/brigadier/arguments/StringArgumentType;getString(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Ljava/lang/String;"
             )
     )
-    private static String dan$fancyCantSpawnName(CommandContext<?> context, String name) {
-        return dan$fancyName(context, name);
+    private static String dan$fancyCantSpawnName(String original) {
+        return FancyFakePlayerName.spawnName(original);
     }
 
-    private static String dan$fancyName(CommandContext<?> context, String name) {
-        String value = StringArgumentType.getString(context, name);
-        if (!"player".equals(name) || !CarpetDanSettings.fancyFakePlayerNameEnabled()) {
-            return value;
+    @Inject(method = "cantSpawn", at = @At("HEAD"), cancellable = true)
+    private static void dan$validateSpawnName(CommandContext<CommandSourceStack> context,
+                                               CallbackInfoReturnable<Boolean> cir) {
+        String rawName;
+        try {
+            rawName = StringArgumentType.getString(context, "player");
+        } catch (IllegalArgumentException ignored) {
+            return;
         }
-        return value + "_" + CarpetDanSettings.fancyFakePlayerTeamName();
+        String error = FancyFakePlayerName.spawnError(context.getSource().getServer(), rawName);
+        if (error != null) {
+            context.getSource().sendFailure(Component.literal(error));
+            // cantSpawn returns true when spawning is not allowed; spawn calls it before doing
+            // any work, so both paths agree on the final name and the validation result.
+            cir.setReturnValue(true);
+        }
     }
 }

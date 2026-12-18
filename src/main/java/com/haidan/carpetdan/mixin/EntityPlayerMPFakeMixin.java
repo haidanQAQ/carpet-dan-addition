@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -49,14 +48,13 @@ public abstract class EntityPlayerMPFakeMixin {
 
     /**
      * Carpet's {@code /player <name> kill} goes through {@code EntityPlayerMPFake.kill(ServerLevel)},
-     * which disconnects the fake player without running {@code die()}. Without this hook a killed
-     * fake player's logical pearls would stay in the merged owner list forever.
+     * which disconnects the fake player without running {@code die()}. It is therefore an owner
+     * logout, not a death: the merged pearl keeps the departing owner in its list and stays in the
+     * world (D-01). This hook only hands the representative role to an online member if one exists.
      */
     @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;)V", at = @At("HEAD"))
-    private void carpetdan$dropMergedPearlMembershipOnKill(ServerLevel level, CallbackInfo ci) {
+    private void carpetdan$transferMergedPearlOnKill(ServerLevel level, CallbackInfo ci) {
         ServerPlayer self = (ServerPlayer) (Object) this;
-        boolean vanish = !self.wonGame
-                && level.getGameRules().get(GameRules.ENDER_PEARLS_VANISH_ON_DEATH);
-        MergedPearlTracker.onOwnerDeath(self, vanish);
+        MergedPearlTracker.onOwnerLogout(self);
     }
 }

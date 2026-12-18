@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,6 +30,9 @@ public abstract class ThrownEnderpearlMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void carpetdan$keepRepresentativeValid(CallbackInfo ci) {
         ThrownEnderpearl self = (ThrownEnderpearl) (Object) this;
+        if (!(self.level() instanceof ServerLevel)) {
+            return;
+        }
         if (MergedPearlTracker.isMerged(self)) {
             MergedPearlTracker.ensureRepresentative(self);
         }
@@ -37,6 +41,9 @@ public abstract class ThrownEnderpearlMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void carpetdan$mergeIdenticalPearls(CallbackInfo ci) {
         ThrownEnderpearl self = (ThrownEnderpearl) (Object) this;
+        if (!(self.level() instanceof ServerLevel)) {
+            return;
+        }
         if (self.isRemoved()) {
             MergedPearlTracker.onRemoved(self);
             return;
@@ -58,16 +65,38 @@ public abstract class ThrownEnderpearlMixin {
             return;
         }
 
-        // Same side effects as Projectile.onHit, exactly once for the shared collision.
-        MergedPearlTracker.applyProjectileHit(self, level, hitResult);
-        MergedPearlTracker.spawnParticles(self, level);
-        MergedPearlTracker.teleportAllOwners(self, level, owners);
-        self.discard();
+        // Stable snapshot before any collision side effect: owner death callbacks may mutate the
+        // live owner list (remove, reorder, discard) while the hit is being replayed. Keep order
+        // and duplicates exactly as stored.
+        List<UUID> memberSnapshot = new ArrayList<>(owners);
+
+        MergedPearlTracker.ReplayContext previousReplay = MergedPearlTracker.beginReplay(self);
+        try {
+            // Same side effects as Projectile.onHit, exactly once for the shared collision.
+            MergedPearlTracker.applyProjectileHit(self, level, hitResult);
+            MergedPearlTracker.spawnParticles(self, level);
+            if (self.isRemoved()) {
+                // The real collision callback already invalidated this pearl: do not teleport anyone.
+                ci.cancel();
+                return;
+            }
+            MergedPearlTracker.teleportAllOwners(self, level, memberSnapshot);
+            if (!self.isRemoved()) {
+                // A synchronous death callback may already have discarded the pearl; discarding
+                // again would re-enter setRemoved/onRemove/onRemoval.
+                self.discard();
+            }
+        } finally {
+            MergedPearlTracker.endReplay(previousReplay);
+        }
         ci.cancel();
     }
 
     @Inject(method = "onRemoval", at = @At("HEAD"))
     private void carpetdan$forgetRemovedPearl(CallbackInfo ci) {
-        MergedPearlTracker.onRemoved((ThrownEnderpearl) (Object) this);
+        ThrownEnderpearl self = (ThrownEnderpearl) (Object) this;
+        if (self.level() instanceof ServerLevel) {
+            MergedPearlTracker.onRemoved(self);
+        }
     }
 }

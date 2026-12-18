@@ -2,15 +2,20 @@ package com.haidan.carpetdan;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * Data shared by the {@code enhancedWorldEater} rule and its mixin.
+ * Data shared by the {@code enhancedWorldEater} rule and its explosion-calculator mixin.
  *
  * <p>Only blocks that vanilla makes explosion-proof are touched: everything with a blast
  * resistance below {@link #THRESHOLD} is already destroyed by a normal TNT blast and is left
- * alone, so the rule never makes an easy block harder to blow up.</p>
+ * alone, so the rule never makes an easy block harder to blow up. The rule is applied only to
+ * explosions whose direct source is a {@code PrimedTnt}; creeper, bed, respawn-anchor and other
+ * explosions keep vanilla behaviour.</p>
  */
 public final class EnhancedWorldEater {
     /**
@@ -20,8 +25,8 @@ public final class EnhancedWorldEater {
     public static final float THRESHOLD = 17.0F;
 
     /**
-     * Blocks whose destruction would break the world or the way back, kept explosion-proof
-     * whatever the rule says.
+     * Blocks whose destruction would break the world, the way back or server administration,
+     * kept explosion-proof whatever the rule says.
      */
     private static final Set<Block> EXEMPT = Set.of(
             Blocks.BEDROCK,
@@ -30,7 +35,16 @@ public final class EnhancedWorldEater {
             Blocks.DAMAGED_ANVIL,
             Blocks.END_PORTAL_FRAME,
             Blocks.END_PORTAL,
-            Blocks.END_GATEWAY
+            Blocks.END_GATEWAY,
+            Blocks.COMMAND_BLOCK,
+            Blocks.CHAIN_COMMAND_BLOCK,
+            Blocks.REPEATING_COMMAND_BLOCK,
+            Blocks.BARRIER,
+            Blocks.STRUCTURE_BLOCK,
+            Blocks.JIGSAW,
+            Blocks.LIGHT,
+            Blocks.TEST_BLOCK,
+            Blocks.TEST_INSTANCE_BLOCK
     );
 
     private EnhancedWorldEater() {
@@ -41,13 +55,24 @@ public final class EnhancedWorldEater {
     }
 
     /**
-     * Returns the resistance {@code block} should report instead of its vanilla one, or
-     * {@code vanilla} when the rule does not apply to it.
+     * Applies the rule to the vanilla block/fluid resistance calculation while preserving the
+     * fluid's own resistance and all higher-level custom damage calculators.
      */
-    public static float adjust(Block block, float vanilla) {
-        if (!CarpetDanSettings.enhancedWorldEaterEnabled() || vanilla < THRESHOLD || EXEMPT.contains(block)) {
+    public static Optional<Float> adjustExplosionResistance(BlockState state, FluidState fluid,
+            Optional<Float> vanilla) {
+        if (!CarpetDanSettings.enhancedWorldEaterEnabled() || vanilla.isEmpty()) {
             return vanilla;
         }
-        return CarpetDanSettings.enhancedWorldEaterResistance();
+        float total = vanilla.get();
+        if (total < THRESHOLD) {
+            return vanilla;
+        }
+        Block block = state.getBlock();
+        float blockResistance = block.getExplosionResistance();
+        if (blockResistance < THRESHOLD || EXEMPT.contains(block)) {
+            return vanilla;
+        }
+        float adjusted = Math.max(CarpetDanSettings.enhancedWorldEaterResistance(), fluid.getExplosionResistance());
+        return Optional.of(adjusted);
     }
 }

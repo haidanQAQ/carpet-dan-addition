@@ -2,15 +2,15 @@
 
 English | [简体中文](Rules_zh.md)
 
-All rules belong to the `dan` category and are changed with `/carpet <rule> <value>`. `/carpet list dan` prints the category. A rule change applies immediately unless a section says otherwise.
+All rules belong to the `dan` category and are changed with `/carpet <rule> <value>`. Use `/carpet list dan` to list them. Rule changes apply immediately unless a section says otherwise. Some features are client-prediction limited; the server remains authoritative, and this mod does not add a custom synchronization protocol.
 
 ## TNTchunkloading
 
-While a primed TNT moves horizontally faster than the threshold, it adds an 80 gt chunk ticket to its current chunk every tick. The ticket has the same flags as an ender pearl ticket and covers a radius of 2 chunks. Setting the rule to `false` disables it; any non-negative number is accepted, the listed options are only for tab completion.
+While a primed TNT is alive, the horizontal speed of its motion vector is checked every tick. When `sqrt(vx² + vz²)` is strictly greater than the threshold (in blocks per tick), an 80 game-tick chunk ticket is added to the chunk currently containing the TNT. The ticket has the same flags as an ender pearl ticket and covers a radius of 2 chunks. It is issued for the current chunk only; next-tick movement is not predicted. Vertical motion does not count. `false` disables the rule; `0` loads every ticking TNT with non-zero horizontal speed. Values are non-negative finite numbers.
 
 - Type: `String`
 - Default: `false`
-- Options: `false`, or any non-negative number (`0`, `0.5`, `1.0`, `2.0` are suggested)
+- Options: `false` or any non-negative number (`0`, `0.5`, `1.0`, `2.0`, `5.0`)
 - Categories: `dan`
 
 ```text
@@ -19,7 +19,7 @@ While a primed TNT moves horizontally faster than the threshold, it adds an 80 g
 
 ## fishingTreasureNoOpenWater
 
-`false` keeps vanilla behaviour: treasure requires an open water area. `true` ignores the open water requirement, so treasure can be caught anywhere the bobber lands; the treasure chance stays at the vanilla 5% weight. `imba` uses the treasure loot table only: no fish and no junk.
+`false` keeps vanilla fishing. `true` removes the open-water requirement for the treasure pool only during the loot roll of a vanilla fishing hook: the normal fishing table is still used with its fish/junk/treasure pools and luck weights (base weights 85/10/5), so treasure still competes with fish and junk. Other predicates, explicit `in_open_water=false` conditions, non-fishing-hook entities and progress/data-pack conditions are left alone. `imba` uses the treasure table instead of the normal fishing table, so only treasure can be produced. These changes do not replace the whole fishing system.
 
 - Type: `String`
 - Default: `false`
@@ -32,7 +32,7 @@ While a primed TNT moves horizontally faster than the threshold, it adds an 80 g
 
 ## hoebedrockbreaking
 
-A hoe can break bedrock. The block drops nothing, including with Silk Touch, and costs 1 durability per block (Unbreaking applies). Breaking time matches a pickaxe mining stone: the hoe's tier speed, Efficiency, Haste and the block break speed attribute are used against stone's hardness 1.5 with the correct-tool divisor. A diamond hoe with Efficiency V and Haste II breaks one bedrock per tick.
+A hoe held in the main hand can break bedrock. Breaking grants no drop (not even with Silk Touch) and uses the normal tool mining rules for durability and statistics. Progress is calculated as though a hoe were mining stone: player destroy speed against the hay-block reference divided by 1.5 hardness and the correct-tool divisor; Efficiency, Haste and player attributes are included. A diamond hoe with Efficiency V and Haste II can break one bedrock per tick. The server remains authoritative; an unmodified vanilla client does not gain instant-mining prediction and must wait for server confirmation.
 
 - Type: `Boolean`
 - Default: `false`
@@ -41,7 +41,7 @@ A hoe can break bedrock. The block drops nothing, including with Silk Touch, and
 
 ## crispydeepslate
 
-The `minecraft:deepslate` block is mined as if its hardness were 1.5 instead of 3.0. Deepslate ores keep their own hardness, and the block still drops the same item.
+Only the `minecraft:deepslate` block uses hardness 1.5 instead of 3.0 for block-breaking progress. The correct-tool divisor (30) or incorrect-tool divisor (100) and the player's destroy speed are still applied; deepslate ores, other blocks and block drops are unchanged.
 
 - Type: `Boolean`
 - Default: `false`
@@ -50,7 +50,7 @@ The `minecraft:deepslate` block is mined as if its hardness were 1.5 instead of 
 
 ## TNTdrag
 
-Controls the air drag factor applied by `PrimedTnt.tick()`. `float` keeps vanilla 26.2+ behaviour, where the factor is the float `0.98F` widened to double. `doublefloat` uses the exact double literal `0.98D`, matching 26.2 and earlier.
+Controls the air drag literal used by `PrimedTnt.tick()`. `float` keeps the vanilla float `0.98F` widened to double. `doublefloat` changes only the exact widened value `0.98F` to the double literal `0.98D`; if another mod has already replaced the value, it is left untouched. The two options are not claims about which Minecraft version used which literal.
 
 - Type: `String`
 - Default: `float`
@@ -59,9 +59,7 @@ Controls the air drag factor applied by `PrimedTnt.tick()`. `float` keeps vanill
 
 ## mergeTNTdebug
 
-Enables `/mergeTNT <pos> [n] [m]`. It spawns one primed TNT that carries `n` TNT equivalents and explodes `n` times at its own position; every extra pass is a separate 4.0F explosion, the same repetition Carpet's `mergeTNT` performs. It never reads or writes the counters of `mergeTNT`, `mergeTNTPro` or `mergeTNTMax`, so it works with any of them enabled, disabled or absent.
-
-`pos` uses vanilla coordinates: absolute (`0 70 0`), relative (`~ ~1 ~`) or local (`^ ^ ^`), with the vanilla tab completion. `n` defaults to 1 and has no upper limit. `m` is the fuse in ticks and defaults to 80. The spawned TNT starts with zero velocity, so it stays at the requested coordinates until gravity acts. The count is stored in memory only; if the TNT is merged into another TNT by a merge rule, its count is lost.
+Enables `/mergeTNT <pos> [n] [m]`, which spawns one primed TNT carrying `n` TNT-equivalent explosions. `pos` is a vanilla three-part coordinate using absolute, relative (`~`) or local (`^`) coordinates; integer X/Z values are not rounded or centered because `Vec3Argument.vec3(false)` is used. `n` is a positive integer, defaults to 1, and has no extra business limit beyond the integer range. `m` is the fuse in ticks and defaults to 80 (allowed integer range 0..32767). The command requires gamemaster permission and is always registered; the rule is checked when the command executes. The TNT starts with zero velocity and `n` is stored in memory only, so merging it into another TNT discards the count. When the entity explodes, `n-1` extra explosions plus the final explosion run synchronously at that position, which may cause a definite lag spike. If `tntExplodes` is false, no extra explosion is performed. A fuse of 0 does not explode during command execution; the entity still needs a tick.
 
 - Type: `Boolean`
 - Default: `false`
@@ -70,13 +68,21 @@ Enables `/mergeTNT <pos> [n] [m]`. It spawns one primed TNT that carries `n` TNT
 
 ```text
 /carpet mergeTNTdebug true
-/mergeTNT 0 70 0 5 80
 /mergeTNT ~ ~1 ~ 5 80
 ```
 
+## summoncount
+
+Adds an optional positive integer `<count>` to vanilla `/summon` on both branches: `/summon <entity> <pos> [nbt] <count>`. The command keeps the vanilla permission check and is always registered; the rule is checked at execution and the command fails when disabled. Top-level and nested `Passengers` entity `UUID` tags are removed before spawning, while owner fields, references and unrelated NBT are preserved. Each entity is created separately; on the first failure, creation stops, already-created entities remain, and the command reports how many were spawned.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
 ## botnoclip
 
-No entity can push a Carpet fake player, including players, mobs and other fake players. A bot therefore stays where it was placed. Bots still push players, so a bot and a player cannot fully overlap.
+When enabled, `Entity.push` is cancelled whenever both entities are players and at least one is a Carpet fake player. Player↔fake-player and fake-player↔fake-player pushing are cancelled in both directions. Non-player entities can still push fake players, and normal collision/crowding remains; this rule does not change collision shapes, statistics or client movement prediction.
 
 - Type: `Boolean`
 - Default: `false`
@@ -85,9 +91,10 @@ No entity can push a Carpet fake player, including players, mobs and other fake 
 
 ## botToolSwap
 
-When a fake player picks up a tool, it compares it with the tool in the main hand. Only the same kind of tool is compared: pickaxes, axes, shovels, hoes and swords by item tag, shears by item. If exactly one of the two has Mending, that one wins. Otherwise the tool with the higher total enchantment level wins, with every curse level counted as -10.
+Two behaviours apply to Carpet fake players on the server:
 
-The rule also replaces a held tool whose remaining durability is at 10% or less (at least 1 point) with the same tool that has the most durability in the inventory.
+- **Pickup:** when a fake player picks up a tool, it is compared with the selected tool of the same type. Mending always wins over no Mending; otherwise the enchantment score is summed (each curse level −10, other levels +1). On equal scores, the greater maximum durability wins. If the picked-up tool is better, it is swapped into the selected slot and the old tool is placed in the source slot.
+- **Durability:** before a used tool reaches 10% remaining durability or breaks, the bot scans normal inventory and hotbar slots 0–35 (never the offhand or equipment slots) for the same item with the most remaining durability. A replacement is used only if the old tool is broken or the candidate has at least one durability point more than the old remaining durability plus 10% of max durability. Vanilla use/attack cleanup runs first; conversion results (such as a carrot on a stick turning into a fishing rod) and the offhand are never overwritten. The rule off-state takes the vanilla path without copying stacks.
 
 - Type: `Boolean`
 - Default: `false`
@@ -96,29 +103,16 @@ The rule also replaces a held tool whose remaining durability is at 10% or less 
 
 ## botmemo
 
-Enables `/botmemo <name> save` and `/botmemo <name> run`. `save` stores the bot's position, rotation and current actions. `run` restores them; if the bot is offline, it is spawned at the saved position first. Actions are applied after the bot has fully joined, so a restored `use continuous` keeps the vanilla 4 gt cooldown.
-
-Memos are written to `config/carpet-dan-addition/botmemo.json` and survive server restarts. Inventory, health, effects and mounts are not stored.
+Adds `/botmemo <name> save|run`; the rule is checked when the subcommand executes. It stores position, rotation, game mode, selected slot and fake-player action (including continuous use actions) in the current world's `data/carpet-dan-addition/botmemo.json`. `run` restores an online bot, spawns an offline one when possible, and re-applies actions after the fake player has finished its initial creation (2 ticks later). With the rule disabled, save/run are rejected, while `/botmemo migrate` can still migrate the legacy file. Legacy files are read from `config/carpet-dan-addition/botmemo.json`; migration resolves duplicate names by preferring the current world's own records, then unresolved or conflicting records are reported instead of silently overwriting. Writes are persisted through a temporary file and failed saves are reported. Unsaved or unflushed state may be lost; the file is per-world, not global.
 
 - Type: `Boolean`
 - Default: `true`
 - Options: `true`, `false`
 - Categories: `dan`
 
-```text
-/botmemo hai_dan save
-/botmemo hai_dan run
-```
-
 ## botChineseName
 
-Allows Carpet's `/player` command to accept quoted Unicode names:
-
-```text
-/player "测试" spawn
-```
-
-The name argument is always the vanilla string type. When the rule is off, `/player` commands containing non-ASCII characters are rejected at execution, so toggling the rule takes effect immediately. Quotes are required because the unquoted argument still only accepts ASCII. If the mod is installed on the client, tab completion inserts the quotes as well.
+Allows quoted Unicode (for example Chinese) names when a fake player is created. The world/player argument uses Brigadier string parsing, so names containing spaces or escapes can be quoted. Quoted and unquoted Unicode names are accepted when enabled; when disabled, creation through `/player` and `/botmemo` spawn is rejected, but managing, teleporting, dropping, killing or reconnecting an already existing Chinese-named fake player still works. Name completion quotes only the player-name argument of `/player` and `/botmemo`; no command-wide rewriting of quoting, NBT, coordinates, selectors or third-party command arguments is performed. The client does not require the mod; there is no custom name synchronization packet.
 
 - Type: `Boolean`
 - Default: `true`
@@ -127,9 +121,7 @@ The name argument is always the vanilla string type. When the rule is off, `/pla
 
 ## deathchest
 
-When a player dies, the items go into chests at the death spot instead of dropping: one chest for up to 27 stacks, two stacked chests for more. Chests are not protected, do not carry an owner label, and do not store experience. Creative and spectator players and `keepInventory` are skipped.
-
-If the death point is outside the world height limits, the nearest valid height is used. If no air space is found, blocks are overwritten as a last resort.
+When a real player dies, a real chest is created at the death position and as much of the inventory as possible is stored in it. Up to 27 stacks use one chest; 28–54 stacks use two chests stacked vertically. A height limit is respected and a nearby loaded-column fallback is searched. If no place can be found or storage partially fails, remaining items are safely dropped instead of being deleted; hazardous or unsupported spots are avoided. Cursed items follow vanilla handling. The chest is an ordinary inventory chest with no owner, protection, lock or persistence guarantee. Items may be edited by other players and the rule does not promise absolute item safety in every failure case.
 
 - Type: `Boolean`
 - Default: `false`
@@ -138,7 +130,7 @@ If the death point is outside the world height limits, the nearest valid height 
 
 ## leashableVillagers
 
-Villagers and wandering traders can be leashed and pulled like other leashable mobs.
+Villagers and wandering traders can be leashed and pulled like other leashable mobs. The vanilla cooldown only exists outside interaction with those mobs, so their trade, zombie-curing and related interactions retain priority when appropriate. Normal lead release, cutting, death and other vanilla removal paths still work.
 
 - Type: `Boolean`
 - Default: `false`
@@ -147,7 +139,7 @@ Villagers and wandering traders can be leashed and pulled like other leashable m
 
 ## villagerneverstoptrading
 
-Freezes the used count of every trade, so a trade never locks and demand never grows; prices stay at their current value. Applies to villagers and wandering traders. Each trade performs constant checks only, with no commands or NBT rewriting.
+While enabled, merchant offers freeze their used count and demand: `increaseUses`, `updateDemand`, `resetUses` and `setToOutOfStock` are cancelled, and `isOutOfStock`/`needsRestock` report false. This prevents restock and daily demand catch-up from changing locked offers while the rule is on. Reputation, Hero of the Village, trade XP, leveling, prices, wandering traders and other merchant mechanics remain independent. On the network path, the client copies are encoded as zero uses and `Integer.MAX_VALUE` max uses so the vanilla client does not exhaust its local copy; the persistent offer data is never rewritten. Turning the rule off restores vanilla stock, restock and demand behaviour; existing offers may already meet the vanilla exhaustion condition and become exhausted/restock normally.
 
 - Type: `Boolean`
 - Default: `false`
@@ -156,7 +148,7 @@ Freezes the used count of every trade, so a trade never locks and demand never g
 
 ## noBatSpawning
 
-Sets Carpet's ambient spawn rate to 0, so bats stop spawning naturally. Existing bats, spawn eggs, spawners and commands are unaffected. Phantoms are not covered; use the vanilla `/gamerule spawn_phantoms false`.
+Natural spawning of the `AMBIENT` category (bats and any future/modded ambient category entries) is blocked in `NaturalSpawner.spawnCategoryForChunk`. The rule does not rewrite spawn-rate tables, Carpet's spawn rates or spawn tries, so Carpet multipliers still work for other categories. Spawn eggs, spawners, commands, existing entities and other categories are unaffected.
 
 - Type: `Boolean`
 - Default: `false`
@@ -165,210 +157,92 @@ Sets Carpet's ambient spawn rate to 0, so bats stop spawning naturally. Existing
 
 ## noAquaticSpawning
 
-Sets Carpet's spawn rate to 0 for `water_creature` (fish, dolphins), `water_ambient` (squid), `underground_water_creature` and `axolotls`. Existing mobs, spawn eggs, spawners and commands are unaffected.
+Blocks natural spawning for the four actual categories `WATER_CREATURE` (dolphin, squid, nautilus), `WATER_AMBIENT` (cod, salmon, pufferfish, tropical fish), `UNDERGROUND_WATER_CREATURE` (glow squid) and `AXOLOTLS` (axolotl). It uses the same independent natural-spawn gate as `noBatSpawning`, leaves spawn-rate tables and Carpet multipliers untouched, and does not affect spawn eggs, spawners, commands or existing entities.
 
 - Type: `Boolean`
 - Default: `false`
 - Options: `true`, `false`
 - Categories: `dan`
-
-## summoncount
-
-Adds an optional `<count>` argument to vanilla `/summon`. `/summon <entity> <pos> <count>` and `/summon <entity> <pos> <nbt> <count>` spawn `<count>` entities at the given position; the NBT template's `UUID` field is removed so copies do not collide. The vanilla branches are untouched. The count argument is always registered, but using it while the rule is `false` prints a failure message and spawns nothing.
-
-- Type: `Boolean`
-- Default: `false`
-- Options: `true`, `false`
-- Categories: `dan`
-
-```text
-/summon minecraft:pig 0 -59 0 3
-/summon minecraft:pig 0 -59 0 {NoAI:1b} 2
-```
 
 ## easyMaxLevelBeacon
 
-A beacon with at least one block of a beacon base material directly underneath is treated as a complete pyramid and reports level 4: maximum effect range and the secondary effect slot unlocked.
-
-Toggling the rule only affects beacons whose base is recalculated afterwards: replace the beacon or change one block of its base.
+If a beacon-base block is directly below the beacon and the rule is on, the beacon reports pyramid level 4 and can run its maximum-level effects with a single base block. The normal beacon update period (80 game ticks) is kept; effects are stored with the vanilla duration (340 ticks for a level-4 effect), so turning the rule off does not instantly remove an already granted effect and does not retroactively extend sky/obstruction conditions. Sky access, obstruction, block updates and client beam/effect prediction still follow vanilla/server rules. Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`easyMaxLevelBeacon`).
 
 - Type: `Boolean`
 - Default: `false`
 - Options: `true`, `false`
 - Categories: `dan`
 
-Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`easyMaxLevelBeacon`).
-
 ## fancyFakePlayerName
 
-Fake players spawned with `/player <name> spawn` get the suffix `_<team>` and are added to a scoreboard team named `<team>` with a bold dark green `[<team>] ` prefix, so they are easy to tell apart in tab and chat. Changing the rule re-applies the team within about a second; `false` turns the feature off and removes the team the addon created.
-
-This rule takes a team name, not a switch: `true` and `1` are rejected with an error, use `false` to disable it or a name such as `bot`.
-
-- Type: `String`
-- Default: `false`
-- Options: `false`, `bot`, `fake_player` (any team name is accepted)
-- Categories: `dan`
-
-```text
-/carpet fancyFakePlayerName bot
-/player Steve spawn      # creates Steve_bot in team bot
-```
+Contains the configured team name (the rule value; a blank or `false` value disables the rule). When enabled, fake players are given a team name suffix `<name>_<team>` and a coloured `[team]` prefix. The final name is validated before creation; the team suffix is included in length limits, and blank names, invalid Unicode, `true`/`1` and invalid team values are rejected by the validator/command. Existing fake-player names are not renamed. Ownership of a team is tracked, and another player's/external party's team state is not deleted or overwritten by this rule; a foreign team with the same name is rejected with an error rather than stolen. Management ticks every 20 ticks and re-checks display name, prefix, suffix, friendly-fire, visibility, color, collision rule and member set.
 
 Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`fancyFakePlayerName`).
 
+- Type: `String`
+- Default: `false`
+- Options: `false` or a team name (not `true`/`1`)
+- Categories: `dan`
 
 ## usefulgoldencarrot
+
+`false` keeps vanilla. With the rule enabled, a golden carrot can be consumed even at full hunger (done only when the player is not a spectator). `true` applies the effects of the ordinary golden apple when consumed (Regeneration II for 5 s, Absorption I for 2 minutes); `ultra` applies the effects of an enchanted golden apple (Regeneration II for 20 s, Absorption IV for 2 minutes, Resistance I for 5 minutes, Fire Resistance I for 5 minutes). The same rule allows a golden carrot to cure a weakened zombie villager (consumes one carrot, starts conversion, respects weakness). It does not modify the static `Items.GOLDEN_CARROT` prototype; effects are applied only on the logical server. Vanilla client eating animation/prediction limitations remain; the server is authoritative.
 
 - Type: `String`
 - Default: `false`
 - Options: `false`, `true`, `ultra`
 - Categories: `dan`
 
-```text
-/carpet usefulgoldencarrot true    # golden apple effects + cures zombie villagers
-/carpet usefulgoldencarrot ultra   # enchanted golden apple effects + still cures
-```
-
-- `false` — vanilla golden carrot.
-- `true` — eat at full hunger; adds Regeneration II 5s and Absorption I 120s; right-click a weakened zombie villager to cure it (consumes one carrot).
-- `ultra` — eat at full hunger; adds Regeneration II 20s, Absorption IV 120s, Resistance I 300s and Fire Resistance 300s; still cures zombie villagers.
-
-The rule is evaluated at runtime, so switching it in game works immediately. Server-side installation is enough; install the same jar on the client for the eating animation.
-
 ## enhancedWorldEater
 
-Blocks that vanilla makes explosion-proof report a different blast resistance, so a normal TNT blast can destroy them.
-
-Vanilla treats a block as explosion-proof once its blast resistance reaches 17. That covers obsidian, crying obsidian, ancient debris, a netherite block, reinforced deepslate, an enchanting table, a respawn anchor and an ender chest (all 1200), plus a few blocks in the 17-100 range. With the rule on, every one of those reports the configured value instead, and since 0 makes a block break outright from the blast itself, `0` reproduces a "TNT destroys everything" world unless the block is exempt.
-
-Bedrock, the three anvils, the end portal frame, the end portal and the end gateway are always exempt: losing them would break the world or the way back. Blocks below the threshold are never touched, so the rule cannot make an easy block harder to blow up either.
-
-Only `Block#getExplosionResistance` is hooked. Blocks that override that method with their own implementation (vanilla stairs, fluids) are not affected; in vanilla every such block is already below the threshold, so nothing observable is missed.
+For explosions whose direct source entity is a primed TNT, selected high-blast-resistance blocks can have their resistance lowered. The rule value is `-1` (disabled) or `0`..`16` (the block resistance used when the conditions match); the mod threshold is 17, not a vanilla constant. Only blocks not in the exemption set (`bedrock`, anvils, end portal frame/end portal/end gateway, command blocks, barrier, structure block, jigsaw, light, test blocks) are changed. The original total explosion resistance must be at least 17 and the block must also be at least 17; fluid resistances (lava/water 100; vanilla reference values include stone 6.0 and ender chest 600), custom explosion damage calculators and non-TNT explosions are preserved. The effective resistance is max(configured value, fluid resistance). Exempt blocks and blocks below the threshold remain unchanged. Vanilla's sequential ray energy, resistance getters and subclass behavior (stairs may delegate to a base block) are still followed; the configured value 0 does not guarantee destruction in every setup and 0.5 is not "almost stone". Based on the removed [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) `enhancedWorldEater` concept; this is a fresh implementation for 26.3.
 
 - Type: `Double`
-- Default: `-1`
-- Options: `-1`, or any value from `0` to `16`
+- Default: `-1.0`
+- Options: `-1.0` or `0.0`–`16.0`
 - Categories: `dan`
-
-```text
-/carpet enhancedWorldEater 0.5   # obsidian, ancient debris, ... break like stone-ish blocks
-/carpet enhancedWorldEater 0     # the blast destroys them outright (bedrock and portals still safe)
-/carpet enhancedWorldEater -1    # back to vanilla
-```
-
-Values above 16 are rejected: they would raise the resistance of the blocks at the low end of the affected range, which is the opposite of what the rule is for.
-
-The value is read on every explosion, so switching it in game works immediately.
-
-Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`enhancedWorldEater`, removed from AMS master).
 
 ## leashbreakLength
 
-The distance, in blocks, at which a lead snaps. `0` means the lead never snaps at all.
-
-Vanilla `Leashable#tickLeash` compares the distance between the leashed entity and its holder with
-`Leashable#leashSnapDistance()` (12 by default); once the distance is larger it plays `LEAD_BREAK`
-and runs `leashTooFarBehaviour()`, which drops the lead. The 6-block elastic pull
-(`leashElasticDistance()`) is a separate threshold and is not touched by this rule. The same snap
-distance is also read by `Leashable#canHaveALeashAttachedTo`, so with `0` a lead can be attached at
-any distance instead of only within 12 blocks.
-
-Positive values replace the vanilla 12-block snap distance; `0` is mapped to `Double.MAX_VALUE`, so
-the lead survives any distance rather than merely postponing the snap. Negative values are
-rejected. The value is read on every tick, so `/carpet leashbreakLength ...` takes effect
-immediately and no restart is needed. Server-side installation is enough.
+Sets the distance at which a lead snaps. `12` passes through the entity's original `leashSnapDistance()`: vanilla happy ghasts therefore keep their own 16-block distance and third-party overrides are preserved. A positive value replaces the snap distance with that value. `0` only removes normal distance-based snapping; intentional release, cutting, death, removal and invalidation still break the lead. The six-block elastic pull distance is not changed, and no long-range chunk search is added. Values are read each tick; negative values are rejected.
 
 - Type: `Integer`
-- Default: `12` (vanilla)
-- Options: `0`, `6`, `12`, `16`, `32`, or any other non-negative integer
+- Default: `12`
+- Options: `0`, `6`, `12`, `16`, `32`
 - Categories: `dan`
-
-```text
-/carpet leashbreakLength 0     # the lead never snaps
-/carpet leashbreakLength 40    # snaps once the entity is more than 40 blocks away
-/carpet leashbreakLength 12    # back to vanilla
-```
 
 ## leashableFirework
 
-Keeps leads attached when a firework rocket is used while gliding.
-
-Vanilla `FireworkRocketItem#use` calls `Entity#dropAllLeashConnections` as soon as the player is fall-flying, i.e. exactly when the rocket is about to boost a glide. That helper drops the leads the player holds *and* the lead the player itself is tied to, so firing a rocket mid-flight snaps every lead in play and plays the `LEAD_BREAK` sound.
-
-With this rule on, the call is replaced by a plain `false`, which the caller reads as "nothing was dropped": the rocket still spawns and boosts the player, the leads stay tied, and no break sound is played.
-
-Only that one call is touched. Leads still break normally from distance (see [`leashbreakLength`](#leashbreaklength)), from shears, from a mob that breaks its own lead, and so on.
+When a player is gliding and uses a firework rocket while a lead is attached, the rocket-use path no longer drops the lead. Other removal paths—including normal over-distance snapping, cutting, riding, death and invalidation—still work. This rule does not disable `leashbreakLength` or replace the vanilla leash connection logic.
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`, `false`
 - Categories: `dan`
-
-```text
-/carpet leashableFirework true    # keep the leads while elytra-flying
-/carpet leashableFirework false   # vanilla
-```
-
-The rule is read when the rocket is used, so switching it in game works immediately. Server-side installation is enough.
 
 ## portalSpawningNoPlayerCheck
 
-Vanilla nether portals roll a zombified piglin spawn in `NetherPortalBlock#randomTick`, and the last of its five conditions is `level.anyPlayerCloseEnoughForSpawning(pos)`. That check has two levels: `DistanceManager#hasPlayersNearby` uses the per-chunk natural-spawn counter (true within 5 chunks, false beyond 8, precise check in between), and `ChunkMap#playerIsCloseEnoughForSpawning` then requires a non-spectator player within 128 blocks horizontally of the chunk centre. Y, line of sight and block cover are ignored.
-
-With this rule on, that one condition is treated as satisfied. The other four conditions, the walk down to the portal bottom, `isValidSpawn` and the space check above stay exactly as they are, so the rule never creates a piglin in a spot vanilla would reject.
-
-**The rule does not load chunks and does not make portals tick.** "No nearby player" also means no `PLAYER_SIMULATION` ticket and no natural-spawn counter updates: a portal in an unloaded chunk, or in a chunk that is loaded but not entity-ticking, still never spawns anything. Load the area with `/forceload` or a portal ticket when you want the rule to matter.
+Removes only the nearby-player check from nether portal spawning. The vanilla random-tick chance (`nextInt(2000) < difficultyId`) and loaded-chunk requirements still apply; a loaded portal is not guaranteed to tick. The vanilla path also needs an entity-tick level for the portal. Difficulty still changes the chance (Peaceful none; Easy 1/2000, Normal 2/2000, Hard 3/2000). Spawning with no nearby player and disappearance with no effective player in the dimension are separate vanilla behaviors; this rule does not add ender-pearl-style loading tickets or change loading/global distance management, and does not guarantee all zombie-piglin spawning conditions beyond the removed player check. If the server is paused while empty (`pause-when-empty-seconds`), portal random ticks do not run either. Note that `NETHER_PORTAL_SPAWNS_PIGLINS` is true in the overworld dimension type and absent in the Nether; test overworld portals.
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`, `false`
 - Categories: `dan`
-
-```text
-/carpet portalSpawningNoPlayerCheck false   # vanilla: a player within 128 blocks is required
-/carpet portalSpawningNoPlayerCheck true    # loaded + random-ticked is enough to try
-```
-
-The rule is read on every random tick, so switching it in game works immediately. Server-side installation is enough.
 
 ## mergePearl
 
-Vanilla ticks every ender pearl separately: each one runs its own gravity, drag, block raycast, entity raycast, chunk-ticket refresh and block effects. This rule is a speed threshold in blocks per tick: pearls in the same dimension whose position and motion are **bit-identical** and whose motion length is at least the threshold are merged into one real `ThrownEnderpearl`; that single entity does the flight work, and the merged owners are kept aside.
+Merges thrown ender pearls only in the same dimension with bit-identical position and motion (exact comparison, no tolerance) and compatible collision state (no-gravity and in-water flags, `leftOwner`, portal cooldown, tick-based collision margin saturating at tickCount 8, and owner vehicle id). The speed threshold is the length of the per-tick motion vector in blocks per tick, inclusive: `-1` never merges, `0` merges any speed, a positive value merges only at or above that speed. A merged group runs one physics step and one raycast/tick; all still-valid distinct owners are teleported when the shared raycast reaches a hit, while duplicate/shared owners do not produce duplicate teleport targets. Members that are removed/dead or have their owner disconnect are handled by the owner snapshot; all-offline members are not guaranteed to teleport, and a full reconnect does not necessarily wake every old member. Flight/raycast behavior is shared, not guaranteed to be identical to running each pearl's vanilla physics separately; group maintenance may still traverse the member list while flying. When `-1` is set, existing groups continue their group maintenance and new merges stop. The rule does not change vanilla collision order or add a custom sync protocol; offline/save restrictions and duplicate-UUID semantics remain.
 
-- `-1` (default) never merges. `0` merges at any speed, including pearls that stand still. A positive value merges only pearls moving at least that fast (inclusive). Raising the value only filters which pearls may merge; it never loosens the exact comparison, and pearls already merged keep their owner lists.
-- Merging is exact. Position and motion are compared with `Double.doubleToLongBits`, with no epsilon or distance tolerance. Ordinary gameplay pearls effectively never merge; only pearl cannons, cached pearls and weak-load setups produce identical copies.
-- The list keeps duplicates. A pearl from A, one from B and another from A merge into three logical members, and two already merged groups merge again by appending both lists.
-- Flight never walks the list. Only the representative pearl is registered with a player (for the vanilla ender-pearl chunk ticket); the list is touched only when merging, when the pearl hits, when an owner dies or logs out, and when the entity is saved or loaded.
-- On a valid hit the vanilla teleport is replayed once per list entry: same `oldPosition()` destination, same `TeleportTransition`, fall-distance reset, impulse-context reset, per-pearl 5% endermite roll, per-pearl `hurtServer(..., 5.0F)` and portal-cooldown handling. The pearl is removed only after every member was processed, and one invalid owner does not block the others.
-- Merged pearls live only in the world save. Their owner list is written into the entity NBT as `CarpetDanMergedOwners`; they are deliberately kept out of playerdata and out of the logout removal, so restarting the server never spawns a duplicate copy.
-- If the representative dies, its entry is removed; if it goes offline, the representative is re-picked from the owners that are still online. The pearl itself is never removed just because one member left.
-
-Known difference from vanilla: all owners share the representative pearl's single raycast result, and `EntityTickList` order can make a merged pearl react to a frozen TNT or a minecart slightly differently than separate pearls would.
-
-- Type: `Double` (blocks per tick)
+- Type: `Double`
 - Default: `-1.0`
+- Options: `-1.0` or any non-negative number (blocks/tick)
 - Categories: `dan`
-
-```text
-/carpet mergePearl -1    # never merge (default)
-/carpet mergePearl 0     # merge at any speed, including stationary pearls
-/carpet mergePearl 2.0   # only pearls moving at 2 blocks/tick or faster
-```
-
-The value is read when a pearl is indexed, so switching it in game works immediately. Setting it back to `-1` stops new merges but keeps already merged pearls alive: they keep their owner list and still teleport every owner. Negative values other than `-1` are rejected. Server-side installation is enough.
 
 ## OldXpFarm
 
-In 1.21.1 an angry zombified piglin refreshed its `lastHurtByPlayerTime` to the current tick on every AI step, so a piglin that had been angered counted as player-killed even when it later died to a non-player source. 26.3 removed that assignment, while `LivingEntity#dropExperience` still requires player credit (`lastHurtByPlayerMemoryTime > 0`) or an always-experience-dropping entity. This rule restores the 1.21.1 assignment: while the piglin is angry, `lastHurtByPlayerMemoryTime` is refreshed to `tickCount`; a non-player kill then drops the normal experience (5 XP for an adult with no equipment). The same memory is also what the loot-table `playerKilled` test reads in 26.3, so the 1.21.1 loot-table side effect is kept as well.
-
-The rule also disables the random zombie-family leader roll. In vanilla 26.3, `Zombie#handleAttributes` can promote a zombie-family mob to a leader with `random.nextFloat() < difficultyModifier * 0.05`, giving it `+0.5` to `+0.75` spawn reinforcement chance and multiplying its max health (2–5x). With the rule on, that roll is forced to fail, so no new leader is created. Existing leaders are unchanged.
+Restores the legacy angry-zombified-piglin XP behavior: when an angry zombified piglin is killed, even a non-player kill grants XP via the old assignment path. It also disables the random zombie-leader bonuses (the leader's random enchant/equipment boost). Only the explicit rule-controlled behavior is changed; regular zombie/piglin loot, player-kill XP distinction between XP and item drops, and the rest of ZombifiedPiglin AI are kept. The memory `lastHurtByPlayerMemoryTime` is refreshed to avoid the 100-tick timeout while the rule is active; the rule does not fake a player attacker. When the rule is off, the memory ticks down in vanilla fashion. This is a 26.3 adaptation; old-version behavior is not guaranteed to match every historical snapshot.
 
 - Type: `Boolean`
 - Default: `false`
+- Options: `true`, `false`
 - Categories: `dan`
-
-```text
-/carpet OldXpFarm false   # vanilla 26.3: angry piglins need player credit; leaders can spawn
-/carpet OldXpFarm true    # 1.21.1 angry-piglin XP; no new zombie leaders
-```
-
-The rule is read while the AI step runs and while attributes are initialized, so changing it in game affects new AI ticks and newly spawned mobs immediately. Server-side installation is enough.
