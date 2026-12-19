@@ -14,6 +14,10 @@ public final class CarpetDanSettings {
     @Rule(categories = {"dan", "command"}, options = {"false", "true", "ops", "0", "1", "2", "3", "4"}, strict = true)
     public static String commandCameraMode = "false";
 
+    /** Personal sidebar and daily counters, excluding Carpet fake players. */
+    @Rule(categories = {"dan", "command"})
+    public static boolean commandStats = false;
+
     private CarpetDanSettings() {
     }
 

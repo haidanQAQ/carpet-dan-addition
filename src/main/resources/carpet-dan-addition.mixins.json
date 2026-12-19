@@ -37,12 +37,18 @@
     "ServerPlayerGameModeBotToolSwapMixin",
     "ServerPlayerMergePearlMixin",
     "ThrownEnderpearlMixin",
+    "StatsCounterMixin",
+    "StatsPlacementMixin",
+    "StatsPlayerMixin",
     "ToolDurabilitySwapMixin",
     "ZombieOldXpFarmMixin",
     "ZombieVillagerMixin",
     "ZombifiedPiglinOldXpFarmMixin"
   ],
-  "client": [],
+  "client": [
+    "StatsSidebarScaleMixin",
+    "TweakerooToolSwitchMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

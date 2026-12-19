@@ -46,6 +46,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [OldXpFarm](wiki/Rules.md#oldxpfarm) | Restores legacy angry zombified piglin XP behaviour, disables zombie leader bonuses and replaces default golden spears with golden swords on spawning zombified piglins. |
 | [carefulBreak](wiki/Rules.md#carefulbreak) | Collect drops directly while sneaking and mining. Excess items drop at the block. |
 | [commandCameraMode](wiki/Rules.md#commandcameramode) | Toggle spectator camera with `/cam` and return to your original position and game mode. |
+| [commandStats](wiki/Rules.md#commandstats) | Show a live personal overview and rotating mining, placement and mob kill rankings with `/stats`. |
 
 ## License
 

@@ -32,6 +32,8 @@ While a primed TNT is alive, the horizontal speed of its motion vector is checke
 
 ## hoebedrockbreaking
 
+With this rule and Tweakeroo's `tweakToolSwitch` enabled on the client, tool selection treats bedrock like a hay bale. Tweakeroo's slot and durability settings still apply.
+
 A hoe held in the main hand can break bedrock. Breaking grants no drop (not even with Silk Touch) and uses the normal tool mining rules for durability and statistics. Progress is calculated as though a hoe were mining stone: player destroy speed against the hay-block reference divided by 1.5 hardness and the correct-tool divisor; Efficiency, Haste and player attributes are included. A diamond hoe with Efficiency V and Haste II can break one bedrock per tick. The server remains authoritative; an unmodified vanilla client does not gain instant-mining prediction and must wait for server confirmation.
 
 - Type: `Boolean`
@@ -237,6 +239,30 @@ Merges thrown ender pearls only in the same dimension with bit-identical positio
 - Default: `-1.0`
 - Options: `-1.0` or any non-negative number (blocks/tick)
 - Categories: `dan`
+
+## commandStats
+
+With Dan Addition installed on the client, the personal sidebar renders at 85% of its vanilla size. Other HUD elements keep their normal scale.
+
+Enable with `/carpet commandStats true`, then run `/stats on`. Install locally for singleplayer or on the server for multiplayer. Vanilla clients can display the sidebar. Each real player sees only their own stats. Carpet bots are excluded.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`, `command`
+
+| Command | Action |
+| --- | --- |
+| `/stats`, `/stats on`, `/stats off` | Toggle, open the overview, or hide and restore the vanilla sidebar |
+| `/stats overview` | Lifetime mining, placements, bedrock, mob kills, deaths and play time, plus today's mining, placements, bedrock and time |
+| `/stats mined`, `/stats placed`, `/stats killed` | Top 10 block or mob types and the total across all types. Player kills are excluded |
+| `/stats name Not Vanilla SSP` | Set a title of up to 48 characters including spaces. Use `/stats name` alone to restore Scoreboard or 计分榜 |
+| `/stats roll [gametick]` | Cycle through overview, mined, placed and killed. The interval is a positive integer, default 6000 ticks (5 minutes at 20 TPS). Also accepts `/states roll` |
+| `/stats roll off` | Stop on the current page. Selecting a page manually also stops rotation |
+| `/stats refresh` | Reload statistics |
+
+Title, visibility, rotation progress and daily counters are saved per player. Daily counters start when enabled and reset at midnight UTC+8. Hiding the panel keeps tracking active. Disabling the rule pauses it. Time is measured in game ticks. The private sidebar uses vanilla packets without adding objectives to the world.
+
+Mining and kills use vanilla statistics. Bedrock mined with a hoe counts toward both bedrock and mining totals. Piston breaks do not count. Placements before enabling or while disabled are estimated from block item uses. While enabled, successful vanilla placement events are counted.
 
 ## commandCameraMode
 

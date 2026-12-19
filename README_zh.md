@@ -46,6 +46,7 @@
 | [OldXpFarm](wiki/Rules_zh.md#oldxpfarm) | 恢复旧版愤怒僵尸猪人的经验行为，取消僵尸系随机首领加成，新生成的僵尸猪人默认持金剑，不再自带金长矛。 |
 | [carefulBreak](wiki/Rules_zh.md#carefulbreak) | 潜行挖掘时，掉落物直接进入背包，装不下的部分掉在原处。 |
 | [commandCameraMode](wiki/Rules_zh.md#commandcameramode) | 用 `/cam` 切换旁观相机，退出时回到原位并恢复游戏模式。 |
+| [commandStats](wiki/Rules_zh.md#commandstats) | 通过 `/stats` 显示实时个人综合榜和挖掘、放置、生物击杀排行，支持命名和轮播。 |
 
 ## 许可
 
