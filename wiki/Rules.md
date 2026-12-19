@@ -238,6 +238,30 @@ Merges thrown ender pearls only in the same dimension with bit-identical positio
 - Options: `-1.0` or any non-negative number (blocks/tick)
 - Categories: `dan`
 
+## commandCameraMode
+
+Enable with `/carpet commandCameraMode true`. Run `/cam` to spectate, then run it again to return to the original dimension, position, rotation and game mode (survival, creative or adventure). The return point is stored in player data and survives reconnects.
+
+- Type: `String`
+- Default: `false`
+- Options: `false` disables entry, `true` allows everyone, `ops` requires operator permissions, and `0` through `4` set the minimum permission level.
+- Categories: `dan`, `command`
+
+Players who entered with `/cam` can still exit after the rule is disabled or permission is revoked. Ordinary spectators cannot use it to switch modes. An external change to a non-spectator mode clears the return point. If the original dimension is unavailable, the return point is kept for a later retry.
+
+Inspired by [EssentialAddons](https://github.com/Super-Santa/EssentialAddons/tree/26.3). This port uses `/cam`, always returns to the saved location and imposes no additional danger checks.
+
+## carefulBreak
+
+Enable with `/carpet carefulBreak true`. When you mine while sneaking, block drops go straight into your inventory. Anything that does not fit drops at the block. Mining while standing works as usual.
+
+Tool requirements, Silk Touch, Fortune, XP and the block drops game rule still apply. Items spilled from ordinary chests are not collected. Inspired by [Carpet Addons](https://github.com/imt314/carpet-addons/tree/1.16.x/src/main/java/carpetaddons/mixins/carefulbreak).
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
 ## OldXpFarm
 
 When enabled, zombified piglins that would spawn with a golden spear receive a golden sword instead. Disabling the rule restores the vanilla 5% spear chance. Existing equipment and later pickups are unaffected.

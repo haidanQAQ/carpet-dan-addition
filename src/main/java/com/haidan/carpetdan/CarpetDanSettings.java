@@ -6,6 +6,14 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    /** Sneaking players collect their mining drops, with overflow left at the block. */
+    @Rule(categories = {"dan"})
+    public static boolean carefulBreak = false;
+
+    /** Permission to enter /cam. An active camera can always return to its saved position. */
+    @Rule(categories = {"dan", "command"}, options = {"false", "true", "ops", "0", "1", "2", "3", "4"}, strict = true)
+    public static String commandCameraMode = "false";
+
     private CarpetDanSettings() {
     }
 

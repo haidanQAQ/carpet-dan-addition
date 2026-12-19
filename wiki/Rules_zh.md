@@ -238,6 +238,30 @@
 - Options: `-1.0` 或任意非负数字（格/tick）
 - Categories: `dan`
 
+## commandCameraMode
+
+管理员使用 `/carpet commandCameraMode true` 开放相机模式。玩家输入 `/cam` 进入旁观，再次输入 `/cam` 返回原维度、坐标和视角，并恢复进入前的生存、创造或冒险模式。返回点保存在玩家数据中，重连后仍可使用。
+
+- Type: `String`
+- Default: `false`
+- Options: `false` 禁止进入，`true` 允许所有人，`ops` 需要管理员权限，`0` 到 `4` 为最低权限等级。
+- Categories: `dan`, `command`
+
+关闭规则或收回权限后，已经使用 `/cam` 进入相机的玩家仍可原路退出。普通旁观者不能用此命令切换游戏模式。管理员另行切换到非旁观模式会清除返回点。原维度不可用时将保留返回点，可稍后重试。
+
+功能参考 [EssentialAddons](https://github.com/Super-Santa/EssentialAddons/tree/26.3)。本实现固定使用 `/cam`，始终回原位，不额外限制危险状态下进入。
+
+## carefulBreak
+
+使用 `/carpet carefulBreak true` 开启。按住潜行键挖掘时，方块的实际掉落物直接进入背包。背包只能装下一部分时，剩余物品掉在方块原处。正常站立挖掘仍按原版掉落。
+
+保留原版工具要求、精准采集、时运、经验和方块掉落游戏规则。普通箱子里散落的物品不会自动收集。功能参考 [Carpet Addons](https://github.com/imt314/carpet-addons/tree/1.16.x/src/main/java/carpetaddons/mixins/carefulbreak)。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
 ## OldXpFarm
 
 开启后，新生成的僵尸猪人若原本会自带金长矛，改为持金剑。关闭后恢复原版 5% 的金长矛生成概率。已有装备和后续拾取不受影响。
