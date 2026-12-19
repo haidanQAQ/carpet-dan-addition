@@ -43,7 +43,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework is used while gliding; normal lead breaks still apply. |
 | [portalSpawningNoPlayerCheck](wiki/Rules.md#portalspawningnoplayercheck) | Removes the nearby-player check from portal spawning, keeping the vanilla random tick and loaded-chunk requirements. |
 | [mergePearl](wiki/Rules.md#mergepearl) | Merges ender pearls with identical position, motion and collision state when their speed is at least n blocks/tick. |
-| [OldXpFarm](wiki/Rules.md#oldxpfarm) | Restores legacy angry zombified piglin XP behaviour and disables zombie leader bonuses. |
+| [OldXpFarm](wiki/Rules.md#oldxpfarm) | Restores legacy angry zombified piglin XP behaviour, disables zombie leader bonuses and replaces default golden spears with golden swords on spawning zombified piglins. |
 
 ## License
 

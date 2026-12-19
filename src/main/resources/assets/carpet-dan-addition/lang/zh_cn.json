@@ -101,7 +101,7 @@
   "carpet.rule.mergePearl.extra.1": "0 - 任何速度都合并，包括静止珍珠",
   "carpet.rule.mergePearl.extra.2": "n > 0 - 只合并速度不小于 n 格/tick 的珍珠",
   "carpet.rule.OldXpFarm.name": "旧版经验农场",
-  "carpet.rule.OldXpFarm.desc": "恢复旧版愤怒僵尸猪人经验行为（非玩家击杀也可产生经验）并取消僵尸系随机首领加成。保留玩家击杀的经验/战利品区别及旧版战利品标记副作用；规则开启时刷新玩家归因记忆。这是 26.3 适配，不保证与每个历史版本快照完全一致。",
+  "carpet.rule.OldXpFarm.desc": "恢复旧版愤怒僵尸猪人经验行为（非玩家击杀也可产生经验）并取消僵尸系随机首领加成。新生成的僵尸猪人自带的金长矛改为金剑。保留玩家击杀的经验/战利品区别及旧版战利品标记副作用；规则开启时刷新玩家归因记忆。这是 26.3 适配，不保证与每个历史版本快照完全一致。",
   "carpet.rule.OldXpFarm.extra.0": "false - 26.3 原版行为",
-  "carpet.rule.OldXpFarm.extra.1": "true - 愤怒猪人按旧版行为掉经验且不生成首领僵尸"
+  "carpet.rule.OldXpFarm.extra.1": "true - 愤怒猪人按旧版行为掉经验，取消首领加成，僵尸猪人不再自带金长矛"
 }

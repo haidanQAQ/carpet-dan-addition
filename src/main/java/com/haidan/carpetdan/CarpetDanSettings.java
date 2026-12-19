@@ -556,8 +556,10 @@ public final class CarpetDanSettings {
     /**
      * false - vanilla 26.3: angry zombified piglins only drop XP for player-attributed kills,
      *         and zombie-family mobs can roll the random leader bonus.
+     *         Zombified piglins have a 5% chance to spawn with a golden spear.
      * true  - restores the legacy angry-piglin XP assignment behavior (non-player kills can
-     *         grant XP) and disables random zombie leader bonuses. The player-attribution memory
+     *         grant XP), disables random zombie leader bonuses and replaces default golden spears
+     *         with golden swords when zombified piglins spawn. The player-attribution memory
      *         is refreshed while active; player-kill XP/loot distinctions remain, with the
      *         intended legacy loot-flag side effect. This is a 26.3 adaptation, not a claim to
      *         reproduce every historical version snapshot.

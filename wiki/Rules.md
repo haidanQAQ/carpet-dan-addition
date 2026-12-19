@@ -240,6 +240,8 @@ Merges thrown ender pearls only in the same dimension with bit-identical positio
 
 ## OldXpFarm
 
+When enabled, zombified piglins that would spawn with a golden spear receive a golden sword instead. Disabling the rule restores the vanilla 5% spear chance. Existing equipment and later pickups are unaffected.
+
 Restores the legacy angry-zombified-piglin XP behavior: when an angry zombified piglin is killed, even a non-player kill grants XP via the old assignment path. It also disables the random zombie-leader bonuses (the leader's random enchant/equipment boost). Only the explicit rule-controlled behavior is changed; regular zombie/piglin loot, player-kill XP distinction between XP and item drops, and the rest of ZombifiedPiglin AI are kept. The memory `lastHurtByPlayerMemoryTime` is refreshed to avoid the 100-tick timeout while the rule is active; the rule does not fake a player attacker. When the rule is off, the memory ticks down in vanilla fashion. This is a 26.3 adaptation; old-version behavior is not guaranteed to match every historical snapshot.
 
 - Type: `Boolean`
