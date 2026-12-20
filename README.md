@@ -22,6 +22,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [TNTchunkloading](wiki/Rules.md#tntchunkloading) | Keeps fast-moving primed TNT chunk-loaded based on its combined horizontal speed. |
 | [fishingTreasureNoOpenWater](wiki/Rules.md#fishingtreasurenoopenwater) | Relaxes the open-water condition for fishing treasure, or makes fishing treasure-only. |
 | [hoebedrockbreaking](wiki/Rules.md#hoebedrockbreaking) | Lets a hoe break bedrock, with normal tool durability and no drop. |
+| [hoeObsidianToBedrock](wiki/Rules.md#hoeobsidiantobedrock) | Right-click regular obsidian with a hoe to turn it into bedrock. |
 | [crispydeepslate](wiki/Rules.md#crispydeepslate) | Mines deepslate at stone speed without touching deepslate ores. |
 | [TNTdrag](wiki/Rules.md#tntdrag) | Chooses the air drag literal applied by primed TNT. |
 | [mergeTNTdebug](wiki/Rules.md#mergetntdebug) | Adds `/mergeTNT` for spawning TNT with a chosen explosion count. |

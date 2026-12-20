@@ -5,6 +5,8 @@
   "carpet.rule.fishingTreasureNoOpenWater.extra.0": "false - 原版行为（需要开放水域）",
   "carpet.rule.fishingTreasureNoOpenWater.extra.1": "true - 只对宝藏池放宽开放水域，鱼/垃圾/宝藏权重与幸运正常",
   "carpet.rule.fishingTreasureNoOpenWater.extra.2": "imba - 只出宝藏，不出鱼和垃圾",
+  "carpet.rule.hoeObsidianToBedrock.name": "锄头转化黑曜石为基岩",
+  "carpet.rule.hoeObsidianToBedrock.desc": "用锄头右键普通黑曜石，将其原地转化为基岩。生存模式消耗 1 点基础耐久，耐久附魔生效。哭泣的黑曜石不受影响。锄头破坏基岩需另开 hoebedrockbreaking。",
   "carpet.rule.hoebedrockbreaking.name": "锄头破坏基岩",
   "carpet.rule.hoebedrockbreaking.desc": "主手锄头可以破坏基岩：无掉落（精准采集也不掉），按原版工具规则消耗耐久/统计（耐久附魔有效），挖掘进度等同于锄头挖石头。未安装模组的客户端预测受限；服务端保持权威。",
   "carpet.rule.hoebedrockbreaking.extra.0": "false - 原版行为（基岩不可破坏）",

@@ -116,6 +116,10 @@ public final class CarpetDanSettings {
     @Rule(categories = {"dan"})
     public static boolean hoebedrockbreaking = false;
 
+    /** Use a hoe on regular obsidian to convert it to bedrock in place. */
+    @Rule(categories = {"dan"})
+    public static boolean hoeObsidianToBedrock = false;
+
     /**
      * false - vanilla: deepslate has hardness 3.0, twice as slow to mine as stone.
      * true  - the deepslate block is mined as if its hardness were stone's 1.5.

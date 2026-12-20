@@ -5,6 +5,8 @@
   "carpet.rule.fishingTreasureNoOpenWater.extra.0": "false - vanilla (open water area required)",
   "carpet.rule.fishingTreasureNoOpenWater.extra.1": "true - ignore open-water for the treasure pool only; normal fish/junk/treasure weights and luck",
   "carpet.rule.fishingTreasureNoOpenWater.extra.2": "imba - only treasure loot, no fish and no junk",
+  "carpet.rule.hoeObsidianToBedrock.name": "Hoe converts obsidian to bedrock",
+  "carpet.rule.hoeObsidianToBedrock.desc": "Use a hoe on regular obsidian to turn it into bedrock. Costs one durability before Unbreaking in survival. Crying obsidian is unaffected. Breaking bedrock requires a separate rule.",
   "carpet.rule.hoebedrockbreaking.name": "Hoe can break bedrock",
   "carpet.rule.hoebedrockbreaking.desc": "A hoe in the main hand can break bedrock: no drop (even with Silk Touch), normal tool durability/statistics (Unbreaking applies), and breaking progress equals a hoe mining stone. Client prediction without the mod is limited; the server is authoritative.",
   "carpet.rule.hoebedrockbreaking.extra.0": "false - vanilla (bedrock is unbreakable)",

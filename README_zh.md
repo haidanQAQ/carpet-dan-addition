@@ -22,6 +22,7 @@
 | [TNTchunkloading](wiki/Rules_zh.md#tntchunkloading) | 按水平合速度让高速移动的点燃 TNT 保持区块加载。 |
 | [fishingTreasureNoOpenWater](wiki/Rules_zh.md#fishingtreasurenoopenwater) | 放宽钓鱼宝藏的开放水域条件，或让钓鱼只出宝藏。 |
 | [hoebedrockbreaking](wiki/Rules_zh.md#hoebedrockbreaking) | 允许用锄头破坏基岩，并按原版工具规则消耗耐久、无掉落。 |
+| [hoeObsidianToBedrock](wiki/Rules_zh.md#hoeobsidiantobedrock) | 用锄头右键普通黑曜石，将其原地转化为基岩。 |
 | [crispydeepslate](wiki/Rules_zh.md#crispydeepslate) | 让深板岩按石头速度挖掘，不影响深板岩矿石。 |
 | [TNTdrag](wiki/Rules_zh.md#tntdrag) | 选择点燃 TNT 使用的空气阻尼字面量。 |
 | [mergeTNTdebug](wiki/Rules_zh.md#mergetntdebug) | 增加 `/mergeTNT`，生成指定爆炸次数的 TNT。 |

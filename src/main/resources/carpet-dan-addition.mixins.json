@@ -16,6 +16,7 @@
     "EntityPushMixin",
     "EntityPlayerMPFakeMixin",
     "FishingHookMixin",
+    "HoeObsidianMixin",
     "FishingHookPredicateMixin",
     "FireworkRocketUseMixin",
     "ItemEntityToolSwapMixin",

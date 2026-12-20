@@ -30,6 +30,16 @@ While a primed TNT is alive, the horizontal speed of its motion vector is checke
 /carpet fishingTreasureNoOpenWater true
 ```
 
+## hoeObsidianToBedrock
+
+Enable with `/carpet hoeObsidianToBedrock true`. Use a hoe on any face of regular obsidian to turn it into bedrock in place, without drops. Crying obsidian is unaffected. A successful conversion costs one durability in survival, subject to Unbreaking. Creative mode costs no durability. If a shield takes priority, sneak to use the hoe.
+
+The change persists when the rule is disabled. Enable `hoebedrockbreaking` separately to mine bedrock with a hoe.
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
 ## hoebedrockbreaking
 
 With this rule and Tweakeroo's `tweakToolSwitch` enabled on the client, tool selection treats bedrock like a hay bale. Tweakeroo's slot and durability settings still apply.

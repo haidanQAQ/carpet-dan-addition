@@ -30,6 +30,16 @@
 /carpet fishingTreasureNoOpenWater true
 ```
 
+## hoeObsidianToBedrock
+
+用 `/carpet hoeObsidianToBedrock true` 开启。用锄头右键普通黑曜石的任意面，原地转化为基岩，无掉落。哭泣的黑曜石不受影响。生存模式成功转化时消耗 1 点基础耐久，耐久附魔生效。创造模式不消耗耐久。若副手盾牌优先格挡，可潜行使用锄头。
+
+关闭规则不会还原已转化的基岩。如需用锄头挖掉基岩，请另行开启 `hoebedrockbreaking`。
+
+- Type: `Boolean`
+- Default: `false`
+- Categories: `dan`
+
 ## hoebedrockbreaking
 
 开启本规则并在客户端启用 Tweakeroo 的 `tweakToolSwitch` 后，挖基岩时会按干草块选择工具，仍遵循 Tweakeroo 的槽位和耐久设置。
