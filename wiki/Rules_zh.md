@@ -105,7 +105,7 @@
 
 ## botmemo
 
-增加 `/botmemo <name> save|run`，规则在子命令执行时检查。它把位置、朝向、游戏模式、选中槽和假人动作（包括 `continuous` 持续使用动作）保存到当前世界的 `data/carpet-dan-addition/botmemo.json`。`run` 恢复在线假人；离线时在可能的情况下生成，并在假人初始创建完成后延迟 2 tick 重新应用动作。规则关闭时 save/run 被拒绝，但 `/botmemo migrate` 仍可迁移旧文件。旧文件位于 `config/carpet-dan-addition/botmemo.json`；迁移遇到重名时优先当前世界自己的记录，其余冲突或无法处理的记录会报告，不会静默覆盖。写入使用临时文件并报告保存失败。未保存或尚未落盘的状态可能丢失；文件按世界隔离，不是全局文件。
+`/botmemo <name> save` 会覆盖同名记录。`/botmemo <name> remove` 只删除当前世界的记录，假人离线时也能使用，不会让在线假人下线。`/botmemo <name> run` 恢复已保存的状态。`save` 把位置、朝向、游戏模式、选中槽和假人动作（包括 `continuous` 持续使用动作）保存到当前世界的 `data/carpet-dan-addition/botmemo.json`。`run` 恢复在线假人；离线时在可能的情况下生成，并在假人初始创建完成后延迟 2 tick 重新应用动作。规则关闭时所有子命令均不可用。开启后可用 `/botmemo migrate` 迁移旧文件。旧文件位于 `config/carpet-dan-addition/botmemo.json`；迁移遇到重名时优先当前世界自己的记录，其余冲突或无法处理的记录会报告，不会静默覆盖。写入使用临时文件并报告保存失败。未保存或尚未落盘的状态可能丢失；文件按世界隔离，不是全局文件。
 
 - Type: `Boolean`
 - Default: `true`

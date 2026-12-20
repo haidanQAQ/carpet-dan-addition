@@ -28,7 +28,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [summoncount](wiki/Rules.md#summoncount) | Adds an optional `<count>` to vanilla `/summon`. |
 | [botnoclip](wiki/Rules.md#botnoclip) | Cancels push between players and fake players in both directions. |
 | [botToolSwap](wiki/Rules.md#bottoolswap) | Lets fake players swap tools on pickup and before tools break. |
-| [botmemo](wiki/Rules.md#botmemo) | Adds `/botmemo` to save and restore fake player state per world. |
+| [botmemo](wiki/Rules.md#botmemo) | Adds `/botmemo` to save, overwrite, restore and remove fake player memos per world. |
 | [botChineseName](wiki/Rules.md#botchinesename) | Allows quoted Unicode names when creating fake players, without blocking management of existing bots. |
 | [deathchest](wiki/Rules.md#deathchest) | Stores a dead player's items in chests at the death spot, with a safe-drop fallback. |
 | [leashableVillagers](wiki/Rules.md#leashablevillagers) | Lets villagers and wandering traders be leashed and pulled. |

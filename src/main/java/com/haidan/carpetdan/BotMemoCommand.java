@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * {@code /botmemo <name> save|run}: remembers a fake player's position, rotation and running
+ * {@code /botmemo <name> save|run|remove}: remembers a fake player's position, rotation and running
  * actions, and puts it back exactly there later. Memos are stored per server save, and deferred
  * restores are tied to the current server session and fake-player instance.
  */
@@ -83,6 +83,8 @@ public final class BotMemoCommand {
                         .suggests(NAME_SUGGESTIONS)
                         .then(Commands.literal("save")
                                 .executes(context -> save(context, StringArgumentType.getString(context, "name"))))
+                        .then(Commands.literal("remove")
+                                .executes(context -> remove(context, StringArgumentType.getString(context, "name"))))
                         .then(Commands.literal("run")
                                 .executes(context -> run(context, StringArgumentType.getString(context, "name"))))));
     }
@@ -134,9 +136,31 @@ public final class BotMemoCommand {
             return 0;
         }
 
+        PENDING_RESTORES.remove(name);
         context.getSource().sendSuccess(() -> Component.literal(String.format(
-                "Saved %s at %.2f, %.2f, %.2f in %s (yaw %.1f, pitch %.1f)",
+                (previous == null ? "Saved" : "Updated") + " %s at %.2f, %.2f, %.2f in %s (yaw %.1f, pitch %.1f)",
                 name, memo.x(), memo.y(), memo.z(), memo.dimension().identifier(), memo.yaw(), memo.pitch())), false);
+        return 1;
+    }
+
+    private static int remove(CommandContext<CommandSourceStack> context, String name) {
+        CommandSourceStack source = context.getSource();
+        if (!ensureActive(source.getServer()) || persistenceBlocked) {
+            source.sendFailure(Component.literal("Cannot remove memo: current world's memo store is unavailable"));
+            return 0;
+        }
+        BotMemo previous = MEMOS.remove(name);
+        if (previous == null) {
+            source.sendFailure(Component.literal("No memo for " + name));
+            return 0;
+        }
+        if (!savePersisted()) {
+            MEMOS.put(name, previous);
+            source.sendFailure(Component.literal("Could not remove memo for " + name + "; check the server log"));
+            return 0;
+        }
+        PENDING_RESTORES.remove(name);
+        source.sendSuccess(() -> Component.literal("Removed memo for " + name), false);
         return 1;
     }
 

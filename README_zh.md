@@ -28,7 +28,7 @@
 | [summoncount](wiki/Rules_zh.md#summoncount) | 给原版 `/summon` 增加可选的 `<count>`。 |
 | [botnoclip](wiki/Rules_zh.md#botnoclip) | 取消玩家与假人之间双向的推挤。 |
 | [botToolSwap](wiki/Rules_zh.md#bottoolswap) | 假人拾取工具时自动换手，并在工具快坏前替换。 |
-| [botmemo](wiki/Rules_zh.md#botmemo) | 增加 `/botmemo`，按世界保存和恢复假人状态。 |
+| [botmemo](wiki/Rules_zh.md#botmemo) | 增加 `/botmemo`，按世界保存、覆盖、恢复和删除假人记录。 |
 | [botChineseName](wiki/Rules_zh.md#botchinesename) | 允许创建假人时使用带引号的 Unicode 名称，同时不阻断已有假人的管理。 |
 | [deathchest](wiki/Rules_zh.md#deathchest) | 死亡后在死亡点用箱子存放物品，失败时使用安全掉落回退。 |
 | [leashableVillagers](wiki/Rules_zh.md#leashablevillagers) | 村民和流浪商人可以被拴绳拴住并拉动。 |

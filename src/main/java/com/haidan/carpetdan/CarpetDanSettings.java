@@ -175,10 +175,10 @@ public final class CarpetDanSettings {
     public static boolean noAquaticSpawning = false;
 
     /**
-     * true  - /botmemo <name> save|run saves/restores position, rotation, game mode, selected
+     * true  - /botmemo <name> save|run|remove manages memos for position, rotation, game mode, selected
      *         slot and actions per world under data/carpet-dan-addition/botmemo.json; offline run
      *         may spawn the bot and applies actions after the 2-tick creation delay.
-     * false - save/run are rejected at execution; /botmemo migrate remains available for the
+     * false - all subcommands are disabled, including /botmemo migrate for the
      *         legacy config/carpet-dan-addition/botmemo.json. Saves may be lost if not flushed.
      */
     @Rule(categories = {"dan"})
