@@ -74,6 +74,8 @@ public final class StatsPanel {
     private boolean visible;
     private int interval, remaining;
     private boolean initialized, dirty = true;
+    // Session state only. A client may have lost the objective even when visible is still true.
+    private boolean rebuildSidebar;
     private long day, nextMidnight;
     long todayMined, todayBedrock, todayPlaced, todayTime;
 
@@ -84,10 +86,15 @@ public final class StatsPanel {
         dirty = true;
     }
 
+    void open() {
+        show(Page.OVERVIEW);
+        rebuildSidebar = true;
+    }
+
     void hide() { visible = false; }
     void toggle() { if (visible) hide(); else show(Page.OVERVIEW); }
     void rename(String name) { title = name; dirty = true; }
-    void refresh() { initialized = false; dirty = true; }
+    void refresh() { initialized = false; dirty = rebuildSidebar = true; }
 
     void roll(int ticks) {
         if (ticks > 0) show(Page.OVERVIEW);
@@ -181,6 +188,16 @@ public final class StatsPanel {
             page = PAGES[(page.ordinal() + 1) % PAGES.length];
             remaining = interval;
             dirty = true;
+        }
+        // Defer the initial objective until the vanilla load acknowledgement (or its timeout).
+        // If loading recurs on respawn, discard any cached rows before binding again.
+        if (!player.connection.hasClientLoaded()) {
+            rebuildSidebar = true;
+            return;
+        }
+        if (rebuildSidebar) {
+            sidebar.close(player);
+            rebuildSidebar = false;
         }
         sidebar.update(player, this, dirty);
         dirty = false;

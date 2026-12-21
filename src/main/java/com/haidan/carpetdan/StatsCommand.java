@@ -24,7 +24,7 @@ public final class StatsCommand {
             return;
         }
         var root = Commands.literal("stats").executes(ctx -> run(ctx, StatsPanel::toggle))
-                .then(Commands.literal("on").executes(ctx -> run(ctx, panel -> panel.show(StatsPanel.Page.OVERVIEW))))
+                .then(Commands.literal("on").executes(ctx -> run(ctx, StatsPanel::open)))
                 .then(Commands.literal("off").executes(ctx -> run(ctx, StatsPanel::hide)))
                 .then(Commands.literal("refresh").executes(ctx -> run(ctx, StatsPanel::refresh)))
                 .then(Commands.literal("name")

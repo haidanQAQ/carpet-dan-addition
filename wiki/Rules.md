@@ -262,13 +262,13 @@ Enable with `/carpet commandStats true`, then run `/stats on`. Install locally f
 
 | Command | Action |
 | --- | --- |
-| `/stats`, `/stats on`, `/stats off` | Toggle, open the overview, or hide and restore the vanilla sidebar |
+| `/stats`, `/stats on`, `/stats off` | Toggle, rebuild and open the overview, or hide and restore the vanilla sidebar |
 | `/stats overview` | Lifetime mining, placements, bedrock, mob kills, deaths and play time, plus today's mining, placements, bedrock and time |
 | `/stats mined`, `/stats placed`, `/stats killed` | Top 10 block or mob types and the total across all types. Player kills are excluded |
 | `/stats name Not Vanilla SSP` | Set a title of up to 48 characters including spaces. Use `/stats name` alone to restore Scoreboard or 计分榜 |
 | `/stats roll [gametick]` | Cycle through overview, mined, placed and killed. The interval is a positive integer, default 6000 ticks (5 minutes at 20 TPS). Also accepts `/states roll` |
 | `/stats roll off` | Stop on the current page. Selecting a page manually also stops rotation |
-| `/stats refresh` | Reload statistics |
+| `/stats refresh` | Reload statistics and rebuild the visible sidebar while keeping the current page and rotation progress |
 
 Title, visibility, rotation progress and daily counters are saved per player. Daily counters start when enabled and reset at midnight UTC+8. Hiding the panel keeps tracking active. Disabling the rule pauses it. Time is measured in game ticks. The private sidebar uses vanilla packets without adding objectives to the world.
 
