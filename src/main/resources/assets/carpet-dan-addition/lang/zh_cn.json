@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "建筑高度外方块射线优化",
+  "carpet.rule.optimizedOutOfBoundsBlockRaycast.desc": "服务端方块碰撞射线跳过当前维度建筑高度外的空格，保留完整的实体检测范围与世界边界判定。",
   "carpet.rule.fishingTreasureNoOpenWater.name": "无开放水域限制钓鱼",
   "carpet.rule.fishingTreasureNoOpenWater.desc": "控制原版鱼钩战利品掷骰时的开放水域要求。false 保持原版；true 只在鱼钩的掷骰上下文里把显式 in_open_water=true 谓词视为满足，普通钓鱼表及幸运权重仍会在鱼/垃圾/宝藏间选择；imba 只使用宝藏表。其他谓词、显式 false、非鱼钩实体、进度与数据包条件不变。",
   "carpet.rule.fishingTreasureNoOpenWater.extra.0": "false - 原版行为（需要开放水域）",

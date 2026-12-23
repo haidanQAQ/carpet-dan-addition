@@ -6,6 +6,10 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    /** Skip out-of-height cells in server block collision rays, keeping the original hit tests. */
+    @Rule(categories = {"dan", "optimization"})
+    public static boolean optimizedOutOfBoundsBlockRaycast = false;
+
     /** Sneaking players collect their mining drops, with overflow left at the block. */
     @Rule(categories = {"dan"})
     public static boolean carefulBreak = false;

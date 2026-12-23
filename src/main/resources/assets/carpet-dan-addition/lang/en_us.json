@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "Optimized out-of-bounds block raycast",
+  "carpet.rule.optimizedOutOfBoundsBlockRaycast.desc": "Skips empty cells outside the dimension's build height during server block collision raycasts. Keeps the full entity search and world border checks.",
   "carpet.rule.fishingTreasureNoOpenWater.name": "Fishing with no open water requirement",
   "carpet.rule.fishingTreasureNoOpenWater.desc": "Controls the open-water requirement during a vanilla fishing hook's loot roll. false is vanilla; true treats an explicit in_open_water=true condition as satisfied for that hook only, while the normal fishing table and luck weights still choose fish/junk/treasure; imba uses the treasure table only. Other predicates, explicit false conditions, non-hook entities and progress/data-pack conditions are unchanged.",
   "carpet.rule.fishingTreasureNoOpenWater.extra.0": "false - vanilla (open water area required)",

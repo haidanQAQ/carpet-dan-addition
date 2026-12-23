@@ -19,6 +19,7 @@
 
 | 规则 | 作用 |
 | --- | --- |
+| [optimizedOutOfBoundsBlockRaycast](wiki/Rules_zh.md#optimizedoutofboundsblockraycast) | 建筑高度外方块射线优化，跳过高度外的空格，保留完整的实体检测。 |
 | [TNTchunkloading](wiki/Rules_zh.md#tntchunkloading) | 按水平合速度让高速移动的点燃 TNT 保持区块加载。 |
 | [fishingTreasureNoOpenWater](wiki/Rules_zh.md#fishingtreasurenoopenwater) | 放宽钓鱼宝藏的开放水域条件，或让钓鱼只出宝藏。 |
 | [hoebedrockbreaking](wiki/Rules_zh.md#hoebedrockbreaking) | 允许用锄头破坏基岩，并按原版工具规则消耗耐久、无掉落。 |

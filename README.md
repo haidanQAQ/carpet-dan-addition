@@ -19,6 +19,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 
 | Rule | Summary |
 | --- | --- |
+| [optimizedOutOfBoundsBlockRaycast](wiki/Rules.md#optimizedoutofboundsblockraycast) | Skip out-of-height cells in server block collision rays while retaining full entity checks. |
 | [TNTchunkloading](wiki/Rules.md#tntchunkloading) | Keeps fast-moving primed TNT chunk-loaded based on its combined horizontal speed. |
 | [fishingTreasureNoOpenWater](wiki/Rules.md#fishingtreasurenoopenwater) | Relaxes the open-water condition for fishing treasure, or makes fishing treasure-only. |
 | [hoebedrockbreaking](wiki/Rules.md#hoebedrockbreaking) | Lets a hoe break bedrock, with normal tool durability and no drop. |

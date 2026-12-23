@@ -4,6 +4,21 @@ English | [简体中文](Rules_zh.md)
 
 All rules belong to the `dan` category and are changed with `/carpet <rule> <value>`. Use `/carpet list dan` to list them. Rule changes apply immediately unless a section says otherwise. Some features are client-prediction limited; the server remains authoritative, and this mod does not add a custom synchronization protocol.
 
+## optimizedOutOfBoundsBlockRaycast
+
+Skips empty cells outside the current dimension's build height during server-side block collision rays (`COLLIDER`). For example, a pearl flying entirely above the ceiling can miss blocks in constant time. A crossing ray still visits the in-range cells in the original grid order, using the original endpoints for shape and fluid tests. Endpoint extension can bring a ray back into range. Rays with both endpoints inside, unusual numeric inputs and unsupported contexts use the existing implementation.
+
+This does not shorten movement or entity searches. World border checks, pearl tickets and hits on tracked, non-ticking TNT are preserved. Lithium is optional. Its 0.26.6 raycast can stay enabled. If another implementation removes the traversal call, this optimization does not apply. REMS `projectileRaycastLength` can shorten a ray and `noSensationPearlLoad` can bypass high-altitude entity checks. Leave both disabled for vanilla interception behaviour. This rule does not undo their effects.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`, `optimization`
+
+```text
+/carpet optimizedOutOfBoundsBlockRaycast true
+```
+
 ## TNTchunkloading
 
 While a primed TNT is alive, the horizontal speed of its motion vector is checked every tick. When `sqrt(vx² + vz²)` is strictly greater than the threshold (in blocks per tick), an 80 game-tick chunk ticket is added to the chunk currently containing the TNT. The ticket has the same flags as an ender pearl ticket and covers a radius of 2 chunks. It is issued for the current chunk only; next-tick movement is not predicted. Vertical motion does not count. `false` disables the rule; `0` loads every ticking TNT with non-zero horizontal speed. Values are non-negative finite numbers.

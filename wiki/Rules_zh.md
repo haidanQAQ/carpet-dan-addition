@@ -4,6 +4,21 @@
 
 所有规则都属于 `dan` 分类，用 `/carpet <规则> <值>` 修改。`/carpet list dan` 可以列出该分类。除非某条规则单独说明，修改立即生效。部分功能受原版客户端预测限制；服务端保持权威，本模组不添加自定义同步协议。
 
+## optimizedOutOfBoundsBlockRaycast
+
+**建筑高度外方块射线优化**。服务端按当前维度的建筑高度，跳过方块碰撞射线（`COLLIDER`）在高度外的空格。例如，整段都在上限以上的珍珠可在常数时间内完成方块检测。跨界时按原顺序访问高度内的格子，方块形状和流体求交仍使用原始端点。原版端点延伸触及有效层时仍会检测。两端都在高度内、数值异常或上下文不受支持时沿用已有实现。
+
+不缩短运动距离或实体搜索范围，保留世界边界判定、珍珠加载票以及对可追踪但未运算的 TNT 的命中。无需安装 Lithium，安装 0.26.6 时可保留其射线优化。若其他实现移除了遍历调用点，本优化不生效。REMS 的 `projectileRaycastLength` 可能缩短射线，`noSensationPearlLoad` 可能跳过高空实体检测。使用 Entity Anchor 时建议关闭这两项，本规则不会撤销它们的效果。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`、`false`
+- Categories: `dan`、`optimization`
+
+```text
+/carpet optimizedOutOfBoundsBlockRaycast true
+```
+
 ## TNTchunkloading
 
 已点燃的 TNT 存活期间，每 tick 检查其运动向量在水平方向上的合速度。当 `sqrt(vx² + vz²)` 严格大于阈值（单位为格/tick）时，给它当前所在的区块加一张 80 游戏刻的加载票。加载票的 flags 与末影珍珠票相同，覆盖半径 2 个区块。只给当前区块发票，不预测下一 tick 的移动；竖直速度不计入。`false` 关闭；`0` 会让每个仍在 tick 且有非零水平速度的 TNT 加载当前区块。阈值必须是非负有限数字。
