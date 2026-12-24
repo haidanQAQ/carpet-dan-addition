@@ -191,9 +191,24 @@
 - Options: `true`、`false`
 - Categories: `dan`
 
+## beaconEffectDuration
+
+信标效果持续时间。`-1` 沿用原版各级时长（11、13、15、17 秒）。正整数指定每次刷新的秒数，同时适用于主效果、升级后的主效果和副效果，可与 `easyMaxLevelBeacon` 同用。
+
+每 80 游戏刻（正常速度下 4 秒）刷新一次。设为 `60` 时，离开范围后通常还剩 56～60 秒。小于 4 秒时可能出现间断。改动从下次施加起生效，不会截短已有的同级效果。
+
+- Type: `Integer`
+- Default: `-1`
+- Options: `-1`, `1`–`107374182`
+- Categories: `dan`
+
+```text
+/carpet beaconEffectDuration 60
+```
+
 ## easyMaxLevelBeacon
 
-信标正下方直接有底座方块且规则开启时，信标按 4 级金字塔计算，并可用一块底座运行最高级效果。保留原版信标刷新周期（80 游戏刻）；效果按原版持续时间保存（4 级效果 340 tick），所以关闭规则不会立刻移除已有效果，也不会反向补足天空或无遮挡条件。天空、遮挡、方块更新及客户端光柱/效果预测仍按原版与服务端规则。移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`easyMaxLevelBeacon`）。
+信标正下方直接有底座方块且规则开启时，信标按 4 级金字塔计算，并可用一块底座运行最高级效果。保留原版信标刷新周期（80 游戏刻）；4 级效果默认持续 340 tick，可用 `beaconEffectDuration` 调整，所以关闭规则不会立刻移除已有效果，也不会反向补足天空或无遮挡条件。天空、遮挡、方块更新及客户端光柱/效果预测仍按原版与服务端规则。移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（`easyMaxLevelBeacon`）。
 
 - Type: `Boolean`
 - Default: `false`

@@ -38,6 +38,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [noBatSpawning](wiki/Rules.md#nobatspawning) | Stops natural `AMBIENT` spawning, including bats, without changing spawn rates. |
 | [noAquaticSpawning](wiki/Rules.md#noaquaticspawning) | Stops natural aquatic spawning for four categories, without changing spawn rates. |
 | [easyMaxLevelBeacon](wiki/Rules.md#easymaxlevelbeacon) | A single base block directly under the beacon counts as a level 4 base. |
+| [beaconEffectDuration](wiki/Rules.md#beaconeffectduration) | Set the duration of both beacon powers in seconds per pulse. |
 | [fancyFakePlayerName](wiki/Rules.md#fancyfakeplayername) | Gives fake players a team suffix and a coloured team prefix. |
 | [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eats golden carrots at full hunger for golden-apple effects and cures zombie villagers. |
 | [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of selected high-resistance blocks for TNT explosions. |

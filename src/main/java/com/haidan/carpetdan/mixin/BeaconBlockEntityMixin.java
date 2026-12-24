@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -19,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BeaconBlockEntity.class)
 public class BeaconBlockEntityMixin {
+    // 仅修改信标主、副效果构造时的持续刻数。原版继续处理刷新周期、等级和已有状态的合并。
+    @ModifyArg(method = "applyEffects", index = 1, require = 2, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/effect/MobEffectInstance;<init>(Lnet/minecraft/core/Holder;IIZZ)V"))
+    private static int carpetdan$beaconDuration(int originalTicks) {
+        int seconds = CarpetDanSettings.beaconEffectDuration;
+        return seconds == -1 ? originalTicks : seconds * 20;
+    }
+
     @Inject(method = "updateBase", at = @At("HEAD"), cancellable = true)
     private static void carpetdan$easyMaxLevel(Level level, int x, int y, int z, CallbackInfoReturnable<Integer> cir) {
         if (CarpetDanSettings.easyMaxLevelBeaconEnabled()

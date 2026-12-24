@@ -191,9 +191,24 @@ Blocks natural spawning for the four actual categories `WATER_CREATURE` (dolphin
 - Options: `true`, `false`
 - Categories: `dan`
 
+## beaconEffectDuration
+
+Use `-1` for vanilla durations (11, 13, 15 or 17 seconds). A positive value sets seconds per pulse for primary, upgraded primary and secondary powers. Works with `easyMaxLevelBeacon`.
+
+Beacons still pulse every 80 ticks (four seconds at normal speed). With `60`, leaving the area usually gives 56–60 seconds of remaining time. Values below four can leave gaps. Changes apply on the next pulse and do not shorten existing effects of the same strength.
+
+- Type: `Integer`
+- Default: `-1`
+- Options: `-1`, `1`–`107374182`
+- Categories: `dan`
+
+```text
+/carpet beaconEffectDuration 60
+```
+
 ## easyMaxLevelBeacon
 
-If a beacon-base block is directly below the beacon and the rule is on, the beacon reports pyramid level 4 and can run its maximum-level effects with a single base block. The normal beacon update period (80 game ticks) is kept; effects are stored with the vanilla duration (340 ticks for a level-4 effect), so turning the rule off does not instantly remove an already granted effect and does not retroactively extend sky/obstruction conditions. Sky access, obstruction, block updates and client beam/effect prediction still follow vanilla/server rules. Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`easyMaxLevelBeacon`).
+If a beacon-base block is directly below the beacon and the rule is on, the beacon reports pyramid level 4 and can run its maximum-level effects with a single base block. The normal beacon update period (80 game ticks) is kept; level 4 grants 340 ticks by default unless `beaconEffectDuration` overrides it, so turning the rule off does not instantly remove an already granted effect and does not retroactively extend sky/obstruction conditions. Sky access, obstruction, block updates and client beam/effect prediction still follow vanilla/server rules. Ported from [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (`easyMaxLevelBeacon`).
 
 - Type: `Boolean`
 - Default: `false`

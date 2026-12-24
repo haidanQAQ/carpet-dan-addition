@@ -38,6 +38,7 @@
 | [noBatSpawning](wiki/Rules_zh.md#nobatspawning) | 禁止 `AMBIENT` 类别的自然生成，包括蝙蝠，且不改刷怪率。 |
 | [noAquaticSpawning](wiki/Rules_zh.md#noaquaticspawning) | 禁止四个水生类别的自然生成，且不改刷怪率。 |
 | [easyMaxLevelBeacon](wiki/Rules_zh.md#easymaxlevelbeacon) | 信标正下方有一块底座方块即可按 4 级底座计算。 |
+| [beaconEffectDuration](wiki/Rules_zh.md#beaconeffectduration) | 按秒设置信标每次施加主、副效果的持续时间。 |
 | [fancyFakePlayerName](wiki/Rules_zh.md#fancyfakeplayername) | 给假人名字加队伍后缀，并显示彩色队伍前缀。 |
 | [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜并获得金苹果效果，还可治疗僵尸村民。 |
 | [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 对 TNT 爆炸降低选定高抗性方块的爆炸抗性。 |

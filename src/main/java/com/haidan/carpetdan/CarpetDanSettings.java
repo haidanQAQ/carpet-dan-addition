@@ -256,13 +256,31 @@ public final class CarpetDanSettings {
     /**
      * false - vanilla beacon pyramid requirements.
      * true  - a single beacon-base block directly under the beacon reports level 4 during the
-     *         normal 80-tick beacon update cycle; effective effects keep their vanilla 340-tick
-     *         duration. Sky/obstruction/block updates and client beam prediction remain vanilla.
+     *         normal 80-tick beacon update cycle. Duration is controlled by beaconEffectDuration.
+     *         Sky/obstruction/block updates and client beam prediction remain vanilla.
      *
      * <p>Behaviour ported from Carpet AMS Addition (easyMaxLevelBeacon).</p>
      */
     @Rule(categories = {"dan"})
     public static boolean easyMaxLevelBeacon = false;
+
+    /** Seconds per beacon pulse for both powers. -1 preserves the existing duration. */
+    @Rule(categories = {"dan"}, options = {"-1", "30", "60", "120", "300"}, strict = false,
+            validators = BeaconEffectDurationValidator.class)
+    public static int beaconEffectDuration = -1;
+
+    public static final class BeaconEffectDurationValidator extends Validator<Integer> {
+        @Override
+        public Integer validate(CommandSourceStack source, CarpetRule<Integer> rule, Integer value, String input) {
+            // 转为游戏刻后必须仍是正整数，避免溢出为负数或无限时长。
+            return value != null && (value == -1 || (value > 0 && value <= Integer.MAX_VALUE / 20)) ? value : null;
+        }
+
+        @Override
+        public String description() {
+            return "Use -1 for vanilla or 1 to " + (Integer.MAX_VALUE / 20) + " seconds";
+        }
+    }
 
     /**
      * "false" - fake players keep their plain names.
