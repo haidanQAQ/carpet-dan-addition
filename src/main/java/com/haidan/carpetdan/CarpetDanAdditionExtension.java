@@ -58,6 +58,7 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
 
     @Override
     public void onServerClosed(net.minecraft.server.MinecraftServer server) {
+        BotSign.clear(server);
         BotMemoCommand.onServerClosed(server);
         MergedPearlTracker.onServerClosed(server);
         MergedTntTracker.clear(server);
@@ -65,6 +66,7 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
 
     /** Called from the stopServer TAIL mixin after worlds and saved data have finished closing. */
     public static void onServerDoneClosing(net.minecraft.server.MinecraftServer server) {
+        BotSign.clear(server);
         BotMemoCommand.onServerDoneClosing(server);
         MergedPearlTracker.onServerDoneClosing(server);
         MergedTntTracker.clear(server);
@@ -73,6 +75,7 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
 
     @Override
     public void onTick(net.minecraft.server.MinecraftServer server) {
+        BotSign.tick(server);
         FancyFakePlayerName.tick(server);
     }
 

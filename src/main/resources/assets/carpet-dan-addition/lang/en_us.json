@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.enchantedEnchantment.name": "Expanded enchantment compatibility",
+  "carpet.rule.enchantedEnchantment.desc": "Allows Sharpness, Smite and Bane of Arthropods together, all four Protection variants together, and Infinity with Mending. Anvils accept costs of 40 levels or more. Normal item restrictions and level costs still apply.",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "Optimized out-of-bounds block raycast",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.desc": "Skips empty cells outside the dimension's build height during server block collision raycasts. Keeps the full entity search and world border checks.",
   "carpet.rule.fishingTreasureNoOpenWater.name": "Fishing with no open water requirement",
@@ -26,6 +28,10 @@
   "carpet.rule.noBatSpawning.desc": "Blocks natural spawning of the AMBIENT category in NaturalSpawner; Carpet spawn-rate tables and multipliers are untouched. Spawn eggs, spawners, commands, existing mobs and other categories are unaffected. Independent implementation for 26.3.",
   "carpet.rule.noBatSpawning.extra.0": "false - vanilla (bats spawn in dark places)",
   "carpet.rule.noBatSpawning.extra.1": "true - no natural AMBIENT/bat spawning",
+  "carpet.rule.botSign.name": "Redstone bot signs",
+  "carpet.rule.botSign.desc": "Powered signs run /player <name> spawn or /botmemo <name> run once. Losing power dismisses only the bot they spawned. Enable only where all sign writers are trusted.",
+  "carpet.rule.botSign.extra.0": "New lines separate arguments. End a line with a backslash to continue a word on the next line.",
+  "carpet.rule.botSign.extra.1": "Sign spawns default to survival even with coordinates. Explicit game modes and saved memo modes take precedence.",
   "carpet.rule.botmemo.name": "Bot memo (manage bot state)",
   "carpet.rule.botmemo.desc": "Allows /botmemo <name> save|run|remove (save overwrites, remove clears only the memo) to save/restore position, rotation, game mode, selected slot and actions in the current world's data/carpet-dan-addition/botmemo.json. Offline run can spawn and re-applies actions after the 2-tick creation delay. Enable the rule before using /botmemo migrate to import the legacy config/carpet-dan-addition/botmemo.json; migration reports conflicts instead of silently overwriting. Unsaved state may be lost.",
   "carpet.rule.botmemo.extra.0": "false - all botmemo commands disabled",

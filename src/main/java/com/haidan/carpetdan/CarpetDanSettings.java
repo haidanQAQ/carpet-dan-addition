@@ -6,6 +6,14 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    /** Allow selected enchantment pairs and anvil work costing 40 or more levels. */
+    @Rule(categories = {"dan"})
+    public static boolean enchantedEnchantment = false;
+
+    public static boolean enchantedEnchantmentEnabled() {
+        return enchantedEnchantment;
+    }
+
     /** Skip out-of-height cells in server block collision rays, keeping the original hit tests. */
     @Rule(categories = {"dan", "optimization"})
     public static boolean optimizedOutOfBoundsBlockRaycast = false;
@@ -191,6 +199,10 @@ public final class CarpetDanSettings {
      */
     @Rule(categories = {"dan"})
     public static boolean botmemo = true;
+
+    /** Trusted worlds only: powered signs can spawn Carpet players or restore saved bots. */
+    @Rule(categories = {"dan", "command"})
+    public static boolean botSign = false;
 
     /**
      * true  - /player and /botmemo creation accept quoted or unquoted Unicode names such as

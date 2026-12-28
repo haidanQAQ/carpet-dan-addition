@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.enchantedEnchantment.name": "附魔增强",
+  "carpet.rule.enchantedEnchantment.desc": "锋利、亡灵杀手和节肢杀手可共存，四种保护可共存，弓可同时拥有无限和经验修补。铁砧允许花费 40 级及以上，仍需适用的物品和足够的经验等级。",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "建筑高度外方块射线优化",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.desc": "服务端方块碰撞射线跳过当前维度建筑高度外的空格，保留完整的实体检测范围与世界边界判定。",
   "carpet.rule.fishingTreasureNoOpenWater.name": "无开放水域限制钓鱼",
@@ -26,6 +28,10 @@
   "carpet.rule.noBatSpawning.desc": "在 NaturalSpawner 中阻止 AMBIENT 类别的自然生成；不修改 Carpet 刷怪率表及其倍率。刷怪蛋、刷怪笼、命令、已有生物及其他类别不受影响。这是面向 26.3 的独立实现。",
   "carpet.rule.noBatSpawning.extra.0": "false - 原版行为（蝙蝠在黑暗处生成）",
   "carpet.rule.noBatSpawning.extra.1": "true - 不再自然生成 AMBIENT/蝙蝠",
+  "carpet.rule.botSign.name": "红石假人告示牌",
+  "carpet.rule.botSign.desc": "告示牌通电后执行一次 /player <名字> spawn 或 /botmemo <名字> run，断电只踢出该牌召唤的假人。仅在信任所有能写告示牌的玩家时开启。",
+  "carpet.rule.botSign.extra.0": "普通换行自动补空格。拆分名字或单词时，在上一行末尾加反斜杠即可无空格续写。",
+  "carpet.rule.botSign.extra.1": "牌上召唤默认生存，指定坐标也一样。显式指定模式时按指令执行，备忘按保存的模式恢复。",
   "carpet.rule.botmemo.name": "假人状态记忆",
   "carpet.rule.botmemo.desc": "允许用 /botmemo <name> save|run|remove（save 覆盖同名记录，remove 只删记录，不踢假人）保存/恢复当前位置、朝向、游戏模式、选中槽和动作，按世界存于 data/carpet-dan-addition/botmemo.json。离线 run 可生成假人，并在创建延迟 2 tick 后重新应用动作。规则开启时， /botmemo migrate 可导入旧 config/carpet-dan-addition/botmemo.json；冲突会报告而不会静默覆盖。未落盘状态可能丢失。",
   "carpet.rule.botmemo.extra.0": "false - 所有 botmemo 命令均不可用",

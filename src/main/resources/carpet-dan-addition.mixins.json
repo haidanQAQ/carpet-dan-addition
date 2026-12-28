@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractVillagerMixin",
+    "AnvilMenuMixin",
     "BeaconBlockEntityMixin",
     "BlockBlastResistanceMixin",
     "BlockGetterMixin",
@@ -15,6 +16,7 @@
     "ClipContextAccessor",
     "ConsumableMixin",
     "DeathChestMixin",
+    "EnchantmentMixin",
     "EntityPushMixin",
     "EntityPlayerMPFakeMixin",
     "FishingHookMixin",
@@ -39,6 +41,7 @@
     "ServerLevelMixin",
     "ServerPlayerGameModeBotToolSwapMixin",
     "ServerPlayerMergePearlMixin",
+    "SignBlockEntityMixin",
     "ThrownEnderpearlMixin",
     "StatsCounterMixin",
     "StatsPlacementMixin",
@@ -49,6 +52,7 @@
     "ZombifiedPiglinOldXpFarmMixin"
   ],
   "client": [
+    "AnvilScreenMixin",
     "StatsSidebarScaleMixin",
     "TweakerooToolSwitchMixin"
   ],

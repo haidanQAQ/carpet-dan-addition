@@ -52,6 +52,7 @@ public final class BotMemoCommand {
         private int ticksLeft = 2;
         private EntityPlayerMPFake firstFake;
         private boolean sawOnline;
+        private boolean signRequest;
 
         private PendingRestore(BotMemo memo, long requestId, long createdTick) {
             this.memo = memo;
@@ -228,6 +229,24 @@ public final class BotMemoCommand {
         return 1;
     }
 
+    static long pendingId(String name) {
+        PendingRestore pending = PENDING_RESTORES.get(name);
+        return pending == null ? 0 : pending.requestId;
+    }
+
+    // 告示牌的恢复只接受其创建回调交回的对象。等待期间即使有其他同名玩家上线也不接管。
+    static void bindSignRestore(MinecraftServer server, String name, long id, EntityPlayerMPFake fake) {
+        PendingRestore pending = PENDING_RESTORES.get(name);
+        if (activeServer != server || pending == null || pending.requestId != id) return;
+        pending.signRequest = true;
+        pending.firstFake = fake;
+        pending.sawOnline = fake != null;
+    }
+
+    static void cancelSignRestore(MinecraftServer server, String name, long id) {
+        if (activeServer == server && id != 0 && pendingId(name) == id) PENDING_RESTORES.remove(name);
+    }
+
     private static int migrateLegacy(CommandContext<CommandSourceStack> context) {
         MinecraftServer server = context.getSource().getServer();
         if (!ensureActive(server)) {
@@ -291,6 +310,7 @@ public final class BotMemoCommand {
                 iterator.remove();
                 continue;
             }
+            if (pending.signRequest && !pending.sawOnline) continue;
             ServerPlayer online = server.getPlayerList().getPlayerByName(name);
             if (online == null) {
                 if (pending.sawOnline) {

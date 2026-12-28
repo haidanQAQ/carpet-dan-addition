@@ -128,6 +128,38 @@ Two behaviours apply to Carpet fake players on the server:
 - Options: `true`, `false`
 - Categories: `dan`
 
+## botSign
+
+Write one command starting with `/` on either side of a normal or hanging sign. Powering it attempts one spawn. Removing power disconnects only the bot it created, just like `/player <name> kill`. The front takes priority if both sides start with a supported command prefix.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`, `command`
+
+Blank lines are ignored. Line breaks insert a space. End a line with `\` to join a split word without a space. The second example reads `/botmemo FarmBot run`. Quote Unicode names with double quotes.
+
+```text
+/player FarmBot
+spawn at
+100 64 200
+```
+
+```text
+/botmemo
+Farm\
+Bot run
+```
+
+- On signs, `/player <name> spawn` defaults to survival even with coordinates. An explicit mode such as `spawn in creative` overrides this default. Relative coordinates use the sign center. Manual commands and saved memo modes are unchanged.
+- `/botmemo <name> run` requires `botmemo` and a saved memo. Online players are never claimed or restored. Cycle power after a manual disconnect.
+- Power is sampled each tick. Very short pulses can be missed. Breaking the sign, changing its command, unloading its chunk or disabling the rule releases its bot. A loaded powered sign tries again after reload. Signs add no chunk tickets.
+- **Trusted worlds only.** Anyone who can write signs can use the sign's permissions to spawn bots or run existing memos. Only the two command forms above are allowed.
+
+```text
+/carpet botSign true
+```
+
 ## botmemo
 
 `/botmemo <name> save` overwrites an existing memo. `/botmemo <name> run` restores a saved memo. `/botmemo <name> remove` removes only the current world’s memo. It works offline and leaves online bots connected. All three commands require the rule to be enabled. A memo stores position, rotation, game mode, selected slot and fake-player action (including continuous use actions) in the current world's `data/carpet-dan-addition/botmemo.json`. `run` restores an online bot, spawns an offline one when possible, and re-applies actions after the fake player has finished its initial creation (2 ticks later). With the rule disabled, all subcommands are unavailable. With the rule enabled, `/botmemo migrate` can still migrate the legacy file. Legacy files are read from `config/carpet-dan-addition/botmemo.json`; migration resolves duplicate names by preferring the current world's own records, then unresolved or conflicting records are reported instead of silently overwriting. Writes are persisted through a temporary file and failed saves are reported. Unsaved or unflushed state may be lost; the file is per-world, not global.
@@ -252,6 +284,30 @@ Sets the distance at which a lead snaps. `12` passes through the entity's origin
 - Default: `12`
 - Options: `0`, `6`, `12`, `16`, `32`
 - Categories: `dan`
+
+## enchantedEnchantment
+
+One switch enables all four changes.
+
+- Sharpness, Smite and Bane of Arthropods can coexist.
+- Protection, Fire Protection, Projectile Protection and Blast Protection can coexist.
+- A bow can have both Infinity and Mending in either order.
+- Survival players can take anvil results costing 40 levels or more. They still need enough levels and pay the full cost on pickup. Rename-only work retains the vanilla 39-level discount cap.
+
+Anvils, enchanting tables and `/enchant` share the compatibility check. Item eligibility, maximum enchantment levels and other conflicts such as Silk Touch with Fortune are unchanged. Disabling the rule leaves existing enchantments intact. Reinsert the inputs to refresh an open anvil after a rule change.
+
+The server handles payment. Clients without this mod may still show “Too Expensive!”. Clients with the mod and rule enabled show the actual cost.
+
+Inspired by Carpet-Org-Addition's `damageEnchantmentCompatible` and `protectionEnchantmentCompatible`, Carpet-AMS-Addition's `superBow` and plusls-carpet-addition's `avoidAnvilTooExpensive`.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
+```text
+/carpet enchantedEnchantment true
+```
 
 ## leashableFirework
 

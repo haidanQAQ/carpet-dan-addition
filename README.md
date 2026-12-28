@@ -31,6 +31,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [botnoclip](wiki/Rules.md#botnoclip) | Cancels push between players and fake players in both directions. |
 | [botToolSwap](wiki/Rules.md#bottoolswap) | Lets fake players swap tools on pickup and before tools break. |
 | [botmemo](wiki/Rules.md#botmemo) | Adds `/botmemo` to save, overwrite, restore and remove fake player memos per world. |
+| [botSign](wiki/Rules.md#botsign) | Power a sign to spawn a fake player or restore a memo. Cut power to disconnect that bot. |
 | [botChineseName](wiki/Rules.md#botchinesename) | Allows quoted Unicode names when creating fake players, without blocking management of existing bots. |
 | [deathchest](wiki/Rules.md#deathchest) | Stores a dead player's items in chests at the death spot, with a safe-drop fallback. |
 | [leashableVillagers](wiki/Rules.md#leashablevillagers) | Lets villagers and wandering traders be leashed and pulled. |
@@ -43,6 +44,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eats golden carrots at full hunger for golden-apple effects and cures zombie villagers. |
 | [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of selected high-resistance blocks for TNT explosions. |
 | [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the lead snap distance; `12` passes through the entity's original distance and `0` only removes distance breaking. |
+| [enchantedEnchantment](wiki/Rules.md#enchantedenchantment) | Combine the three sword damage enchantments, all four Protection variants or Infinity and Mending. Anvils accept costs of 40 levels or more. |
 | [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework is used while gliding; normal lead breaks still apply. |
 | [portalSpawningNoPlayerCheck](wiki/Rules.md#portalspawningnoplayercheck) | Removes the nearby-player check from portal spawning, keeping the vanilla random tick and loaded-chunk requirements. |
 | [mergePearl](wiki/Rules.md#mergepearl) | Merges ender pearls with identical position, motion and collision state when their speed is at least n blocks/tick. |

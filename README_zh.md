@@ -31,6 +31,7 @@
 | [botnoclip](wiki/Rules_zh.md#botnoclip) | 取消玩家与假人之间双向的推挤。 |
 | [botToolSwap](wiki/Rules_zh.md#bottoolswap) | 假人拾取工具时自动换手，并在工具快坏前替换。 |
 | [botmemo](wiki/Rules_zh.md#botmemo) | 增加 `/botmemo`，按世界保存、覆盖、恢复和删除假人记录。 |
+| [botSign](wiki/Rules_zh.md#botsign) | 红石通电时用告示牌召唤假人或恢复备忘，断电时踢出该牌召唤的假人。 |
 | [botChineseName](wiki/Rules_zh.md#botchinesename) | 允许创建假人时使用带引号的 Unicode 名称，同时不阻断已有假人的管理。 |
 | [deathchest](wiki/Rules_zh.md#deathchest) | 死亡后在死亡点用箱子存放物品，失败时使用安全掉落回退。 |
 | [leashableVillagers](wiki/Rules_zh.md#leashablevillagers) | 村民和流浪商人可以被拴绳拴住并拉动。 |
@@ -43,6 +44,7 @@
 | [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜并获得金苹果效果，还可治疗僵尸村民。 |
 | [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 对 TNT 爆炸降低选定高抗性方块的爆炸抗性。 |
 | [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；`12` 透传实体的原始距离，`0` 只免除距离断裂。 |
+| [enchantedEnchantment](wiki/Rules_zh.md#enchantedenchantment) | 三种伤害附魔可共存，四种保护附魔可共存，弓可兼有无限与经验修补，铁砧允许花费 40 级及以上。 |
 | [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳；正常超距等断裂仍会生效。 |
 | [portalSpawningNoPlayerCheck](wiki/Rules_zh.md#portalspawningnoplayercheck) | 移除传送门生成附近玩家的检查，保留原版随机刻和区块加载要求。 |
 | [mergePearl](wiki/Rules_zh.md#mergepearl) | 在位置、运动及碰撞状态一致的珍珠中，按速度阈值合并末影珍珠。 |

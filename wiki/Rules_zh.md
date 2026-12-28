@@ -128,6 +128,38 @@
 - Options: `true`、`false`
 - Categories: `dan`
 
+## botSign
+
+红石假人告示牌。普通或悬挂告示牌的一面写一条命令，保留开头的 `/`。通电后尝试一次，断电时用 `/player <名字> kill` 的断线路径踢出该牌召唤的假人。正反面都写了受支持的命令前缀时优先正面。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`, `command`
+
+空行忽略，普通换行补一个空格。要在名字或单词中间换行，在上一行末尾加 `\`，例如第二块牌读取的是 `/botmemo FarmBot run`。中文名用英文双引号。
+
+```text
+/player FarmBot
+spawn at
+100 64 200
+```
+
+```text
+/botmemo
+Farm\
+Bot run
+```
+
+- 牌上的 `/player <名字> spawn` 默认使用生存模式，指定坐标时也无需写 `in survival`。显式指定模式（如 `spawn in creative`）时按指令执行。默认位置和相对坐标原点均为牌中心。手动指令和备忘保存的模式不受影响。
+- `/botmemo <名字> run` 需要开启 `botmemo` 且已有同名备忘。不会接管在线玩家或重置已在线假人。手动踢出后需重新通电。
+- 每游戏刻采样，极短脉冲可能错过。拆牌、修改命令、区块卸载或关闭规则会释放该牌的假人。带电的牌重新加载后会重新尝试。不会为告示牌添加加载票。
+- **仅在可信环境开启。** 任何能写牌的玩家都可用告示牌权限召唤假人或调用已有备忘。仅允许上述两类指令，不能在牌上执行其他命令。
+
+```text
+/carpet botSign true
+```
+
 ## botmemo
 
 `/botmemo <name> save` 会覆盖同名记录。`/botmemo <name> remove` 只删除当前世界的记录，假人离线时也能使用，不会让在线假人下线。`/botmemo <name> run` 恢复已保存的状态。`save` 把位置、朝向、游戏模式、选中槽和假人动作（包括 `continuous` 持续使用动作）保存到当前世界的 `data/carpet-dan-addition/botmemo.json`。`run` 恢复在线假人；离线时在可能的情况下生成，并在假人初始创建完成后延迟 2 tick 重新应用动作。规则关闭时所有子命令均不可用。开启后可用 `/botmemo migrate` 迁移旧文件。旧文件位于 `config/carpet-dan-addition/botmemo.json`；迁移遇到重名时优先当前世界自己的记录，其余冲突或无法处理的记录会报告，不会静默覆盖。写入使用临时文件并报告保存失败。未保存或尚未落盘的状态可能丢失；文件按世界隔离，不是全局文件。
@@ -252,6 +284,30 @@
 - Default: `12`
 - Options: `0`、`6`、`12`、`16`、`32`
 - Categories: `dan`
+
+## enchantedEnchantment
+
+**附魔增强**。开启后以下四项同时生效。
+
+- 锋利、亡灵杀手、节肢杀手可以共存。
+- 保护、火焰保护、弹射物保护、爆炸保护可以共存。
+- 弓可以同时拥有无限和经验修补，合并顺序不限。
+- 生存玩家可以取走费用达到或超过 40 级的铁砧成品。必须有足够的等级，取件时按实际费用扣除。纯改名仍享受原版最高 39 级的优惠。
+
+铁砧、附魔台和 `/enchant` 共用附魔兼容判定。物品适用范围、附魔等级上限和其他互斥关系（如精准采集与时运）保持原样。关闭规则不会移除已有附魔。切换后若铁砧已打开，可重新放入材料刷新预览。
+
+服务端决定铁砧结算。未安装本模组的客户端仍可能显示“过于昂贵”。客户端安装本模组且规则生效时会显示实际费用。
+
+功能参考 Carpet-Org-Addition 的 `damageEnchantmentCompatible`、`protectionEnchantmentCompatible`，Carpet-AMS-Addition 的 `superBow` 和 plusls-carpet-addition 的 `avoidAnvilTooExpensive`。
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `true`, `false`
+- Categories: `dan`
+
+```text
+/carpet enchantedEnchantment true
+```
 
 ## leashableFirework
 

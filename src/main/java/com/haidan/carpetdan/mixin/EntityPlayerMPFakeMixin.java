@@ -1,6 +1,10 @@
 package com.haidan.carpetdan.mixin;
 
 import com.haidan.carpetdan.CarpetDanSettings;
+import com.haidan.carpetdan.BotSign;
+import com.mojang.authlib.GameProfile;
+import java.util.function.BiConsumer;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import com.haidan.carpetdan.MergedPearlTracker;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -24,6 +28,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(targets = "carpet.patches.EntityPlayerMPFake")
 public abstract class EntityPlayerMPFakeMixin {
+    // 只关联本次告示牌请求的异步回调，手动 /player 等原样透传。
+    @ModifyArg(method = "createFake", index = 0, at = @At(value = "INVOKE",
+            target = "Ljava/util/concurrent/CompletableFuture;whenCompleteAsync(Ljava/util/function/BiConsumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
+    private static BiConsumer<GameProfile, Throwable> carpetdan$bindSign(BiConsumer<GameProfile, Throwable> action) {
+        return BotSign.bind(action);
+    }
+
     @Inject(method = "createFake", at = @At("HEAD"), cancellable = true)
     private static void carpetdan$rejectUnicodeNameWhenDisabled(
             String name,
