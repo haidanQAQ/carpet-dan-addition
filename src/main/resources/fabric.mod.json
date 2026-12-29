@@ -12,7 +12,7 @@
     "sources": "https://github.com/haidanQAQ/Carpet-dan-addition",
     "issues": "https://github.com/haidanQAQ/Carpet-dan-addition/issues"
   },
-  "license": "MIT",
+  "license": ["MIT", "LGPL-3.0-only"],
   "icon": "assets/carpet-dan-addition/icon.png",
   "environment": "*",
   "entrypoints": {

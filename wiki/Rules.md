@@ -285,6 +285,74 @@ Sets the distance at which a lead snaps. `12` passes through the entity's origin
 - Options: `0`, `6`, `12`, `16`, `32`
 - Categories: `dan`
 
+## optimizedSpawning
+
+Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick.
+
+Checks the current dimension’s global cap before each chunk attempt. It does not interrupt a pack already spawning or change Carpet spawn multipliers. Skipping attempts changes random number consumption.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `false`, `true`
+- Categories: `dan`, `optimization`
+
+```text
+/carpet optimizedSpawning true
+```
+
+Adapted from [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0).
+
+## easyPlaceNoBlockUpdate
+
+For protocol placements, simple suppresses neighbor and shape updates. true also suppresses onPlace, scheduled ticks and block events.
+
+Start with `simple` to place a redstone block without immediately lighting a neighboring lamp. With `true`, sand can also stay suspended. Subsequent external updates still apply. Ordinary clicks are unmarked. Other tools using the same X marker can also trigger suppression. Install on both sides to mark propertyless blocks.
+
+- Type: `String`
+- Default: `false`
+- Options: `false`, `simple`, `true`
+- Categories: `dan`, `survival`, `feature`
+
+```text
+/carpet easyPlaceNoBlockUpdate simple
+```
+
+Adapted from [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0).
+
+## easyPlaceNoBlockUpdateCondition
+
+Apply easyPlaceNoBlockUpdate always, only while sneaking, or only while not sneaking (standing).
+
+Only controls update suppression. The extended protocol is independent. `standing` checks that the player is not sneaking and does not require ground contact.
+
+- Type: `String`
+- Default: `always`
+- Options: `always`, `sneaking`, `standing`
+- Categories: `dan`, `survival`, `feature`
+
+```text
+/carpet easyPlaceNoBlockUpdateCondition sneaking
+```
+
+Adapted from [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0).
+
+## betterEasyPlaceProtocol
+
+Extend Litematica Easy Place state encoding for rails, pistons, hoppers and more. Install on both sides for encoding and decoding.
+
+Enable Easy Place in Litematica on the client. Extra Z data complements the existing X encoding for repeater delay, rail shape, piston facing, disabled crafter slots and more. Stacked candles and snow consume materials per placement. No extra piston heads are created. The separate upstream waterlogging rule is not included. Servers do not require Litematica. Avoid combining protocols that use the same encoding.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `false`, `true`
+- Categories: `dan`, `client`, `survival`, `feature`
+
+```text
+/carpet betterEasyPlaceProtocol true
+```
+
+Adapted from [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0).
+
 ## enchantedEnchantment
 
 One switch enables all four changes.

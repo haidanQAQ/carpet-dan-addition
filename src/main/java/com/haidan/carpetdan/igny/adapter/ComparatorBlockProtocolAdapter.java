@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+// Adapted for Dan Addition (MC 26.3) from Carpet IGNY Addition, contributors:
+// https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee65
+package com.haidan.carpetdan.igny.adapter;
+
+import com.haidan.carpetdan.igny.api.BlockProtocolStateAdapter;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ComparatorMode;
+import org.jetbrains.annotations.Nullable;
+
+public class ComparatorBlockProtocolAdapter implements BlockProtocolStateAdapter {
+
+    @Override
+    public int igny$toProtocolValue(int protocolValue, BlockState fromState) {
+        Direction facing = fromState.getValue(HorizontalDirectionalBlock.FACING);
+        int facingBits = switch (facing) {
+            case NORTH -> 0b00;
+            case EAST -> 0b01;
+            case SOUTH -> 0b10;
+            case WEST -> 0b11;
+            default -> 0b00;
+        };
+        boolean isSubtract = fromState.getValue(ComparatorBlock.MODE) == ComparatorMode.SUBTRACT;
+        int modeBits = isSubtract ? 0b0100 : 0;
+        return (protocolValue & ~0b1111) | facingBits | modeBits;
+    }
+
+    @Override
+    public @Nullable BlockState igny$fromProtocolValue(int extraProtocolValue, BlockState fromState, BlockPlaceContext context) {
+        int facingBits = extraProtocolValue & 0b0011;
+        Direction facing = switch (facingBits) {
+            case 0 -> Direction.NORTH;
+            case 1 -> Direction.EAST;
+            case 2 -> Direction.SOUTH;
+            case 3 -> Direction.WEST;
+            default -> Direction.NORTH;
+        };
+        ComparatorMode mode = (extraProtocolValue & 0b0100) != 0
+                ? ComparatorMode.SUBTRACT
+                : ComparatorMode.COMPARE;
+
+        return fromState
+                .setValue(HorizontalDirectionalBlock.FACING, facing)
+                .setValue(ComparatorBlock.MODE, mode);
+    }
+}

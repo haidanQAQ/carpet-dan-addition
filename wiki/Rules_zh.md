@@ -285,6 +285,74 @@ Bot run
 - Options: `0`、`6`、`12`、`16`、`32`
 - Categories: `dan`
 
+## optimizedSpawning
+
+本刻某类生物达到当前维度上限后，跳过该类后续区块的自然生成尝试。
+
+每次开始区块生成尝试前重新检查当前维度的全局上限。不会中断已经开始的群体生成，也不改 Carpet 的刷怪倍率。达到上限后会少消耗随机数，生成结果可能变化。
+
+- 类型: `Boolean`
+- 默认值: `false`
+- 选项: `false`, `true`
+- 分类: `dan`, `optimization`
+
+```text
+/carpet optimizedSpawning true
+```
+
+移植自 [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0)。
+
+## easyPlaceNoBlockUpdate
+
+simple 抑制邻居和形状更新，true 还抑制放置回调、计划刻和方块事件。仅对有协议标记的放置生效。
+
+建议先用 `simple`。例如用投影放置红石块时，相邻的红石灯不会立即亮起。`true` 还可让沙子暂时悬空。两档都不阻止后续外部更新。普通右键不打标；其他工具发送相同 X 标记时也会触发。两端安装可识别无属性方块。
+
+- 类型: `String`
+- 默认值: `false`
+- 选项: `false`, `simple`, `true`
+- 分类: `dan`, `survival`, `feature`
+
+```text
+/carpet easyPlaceNoBlockUpdate simple
+```
+
+移植自 [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0)。
+
+## easyPlaceNoBlockUpdateCondition
+
+always 始终，sneaking 仅潜行，standing 仅非潜行。需启用 easyPlaceNoBlockUpdate。
+
+只控制更新抑制，独立于更好的轻松放置协议。`standing` 判断未按潜行键，不要求落地。
+
+- 类型: `String`
+- 默认值: `always`
+- 选项: `always`, `sneaking`, `standing`
+- 分类: `dan`, `survival`, `feature`
+
+```text
+/carpet easyPlaceNoBlockUpdateCondition sneaking
+```
+
+移植自 [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0)。
+
+## betterEasyPlaceProtocol
+
+扩展投影轻松放置的状态编码，支持铁轨、活塞、漏斗等。建议客户端和服务端同时安装。
+
+客户端需启用 Litematica 轻松放置。保留原有 X 编码，使用额外的 Z 编码传递中继器延迟、铁轨形状、活塞朝向、合成器禁用槽等信息。叠放蜡烛和雪片按次消耗材料。不会生成额外的活塞头，不包含上游独立的含水规则。服务端不需要安装 Litematica。请避免与其他占用同一编码的协议同时使用。
+
+- 类型: `Boolean`
+- 默认值: `false`
+- 选项: `false`, `true`
+- 分类: `dan`, `client`, `survival`, `feature`
+
+```text
+/carpet betterEasyPlaceProtocol true
+```
+
+移植自 [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0)。
+
 ## enchantedEnchantment
 
 **附魔增强**。开启后以下四项同时生效。

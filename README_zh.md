@@ -11,7 +11,7 @@
 - Fabric Carpet 26.3（`>=26.3 <26.4`，以 v26.3 构建）
 - Java 25
 
-规则在服务端生效，用 `/carpet` 控制。客户端可以不安装；没有任何功能依赖自定义客户端数据包或客户端规则状态。
+规则在服务端生效，用 `/carpet` 控制。完整的轻松放置扩展需要双端安装，客户端还需 Litematica。
 
 ## 文档
 
@@ -44,6 +44,10 @@
 | [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜并获得金苹果效果，还可治疗僵尸村民。 |
 | [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 对 TNT 爆炸降低选定高抗性方块的爆炸抗性。 |
 | [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；`12` 透传实体的原始距离，`0` 只免除距离断裂。 |
+| [optimizedSpawning](wiki/Rules_zh.md#optimizedspawning) | 本刻某类生物达到当前维度上限后，跳过该类后续区块的自然生成尝试。 |
+| [easyPlaceNoBlockUpdate](wiki/Rules_zh.md#easyplacenoblockupdate) | simple 抑制邻居和形状更新，true 还抑制放置回调、计划刻和方块事件。仅对有协议标记的放置生效。 |
+| [easyPlaceNoBlockUpdateCondition](wiki/Rules_zh.md#easyplacenoblockupdatecondition) | always 始终，sneaking 仅潜行，standing 仅非潜行。需启用 easyPlaceNoBlockUpdate。 |
+| [betterEasyPlaceProtocol](wiki/Rules_zh.md#bettereasyplaceprotocol) | 扩展投影轻松放置的状态编码，支持铁轨、活塞、漏斗等。建议客户端和服务端同时安装。 |
 | [enchantedEnchantment](wiki/Rules_zh.md#enchantedenchantment) | 三种伤害附魔可共存，四种保护附魔可共存，弓可兼有无限与经验修补，铁砧允许花费 40 级及以上。 |
 | [leashableFirework](wiki/Rules_zh.md#leashablefirework) | 滑翔中使用烟花火箭时不断开拴绳；正常超距等断裂仍会生效。 |
 | [portalSpawningNoPlayerCheck](wiki/Rules_zh.md#portalspawningnoplayercheck) | 移除传送门生成附近玩家的检查，保留原版随机刻和区块加载要求。 |
@@ -55,6 +59,8 @@
 
 ## 许可
 
-MIT
+MIT，以下部分除外。
 
-部分规则移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（上游 LGPL-3.0）：`easyMaxLevelBeacon`、`fancyFakePlayerName` 以及已移除的 `enhancedWorldEater` 思路。本项目中的实现均为面向 26.3 的新代码；每条规则的小节内会注明来源。
+本版的 `optimizedSpawning`、`easyPlaceNoBlockUpdate`、`easyPlaceNoBlockUpdateCondition` 和 `betterEasyPlaceProtocol` 移植自 [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0)。轻松放置适配代码（`igny` 和 `mixin.igny`）保留 LGPL-3.0 许可，许可全文见 JAR 内 `META-INF/licenses/carpet-igny-addition/`。
+
+部分规则移植自 [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition)（上游 LGPL-3.0）：`easyMaxLevelBeacon`、`fancyFakePlayerName` 以及已移除的 `enhancedWorldEater` 思路。上述 AMS 规则为面向 26.3 的新实现；每条规则的小节内会注明来源。

@@ -11,7 +11,7 @@ English | [简体中文](README_zh.md)
 - Fabric Carpet 26.3 (`>=26.3 <26.4`; built against v26.3)
 - Java 25
 
-The rules run on the server and are controlled with `/carpet`. A client-side copy is optional; no feature requires a custom client packet or a client-side rule change.
+The rules run on the server and are controlled with `/carpet`. For full Easy Place support, install on both sides and use Litematica on the client.
 
 ## Documentation
 
@@ -44,6 +44,10 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eats golden carrots at full hunger for golden-apple effects and cures zombie villagers. |
 | [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of selected high-resistance blocks for TNT explosions. |
 | [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the lead snap distance; `12` passes through the entity's original distance and `0` only removes distance breaking. |
+| [optimizedSpawning](wiki/Rules.md#optimizedspawning) | Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick. |
+| [easyPlaceNoBlockUpdate](wiki/Rules.md#easyplacenoblockupdate) | For protocol placements, simple suppresses neighbor and shape updates. true also suppresses onPlace, scheduled ticks and block events. |
+| [easyPlaceNoBlockUpdateCondition](wiki/Rules.md#easyplacenoblockupdatecondition) | Apply easyPlaceNoBlockUpdate always, only while sneaking, or only while not sneaking (standing). |
+| [betterEasyPlaceProtocol](wiki/Rules.md#bettereasyplaceprotocol) | Extend Litematica Easy Place state encoding for rails, pistons, hoppers and more. Install on both sides for encoding and decoding. |
 | [enchantedEnchantment](wiki/Rules.md#enchantedenchantment) | Combine the three sword damage enchantments, all four Protection variants or Infinity and Mending. Anvils accept costs of 40 levels or more. |
 | [leashableFirework](wiki/Rules.md#leashablefirework) | Keeps leads attached when a firework is used while gliding; normal lead breaks still apply. |
 | [portalSpawningNoPlayerCheck](wiki/Rules.md#portalspawningnoplayercheck) | Removes the nearby-player check from portal spawning, keeping the vanilla random tick and loaded-chunk requirements. |
@@ -55,6 +59,8 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 
 ## License
 
-MIT
+MIT except for the portions below.
 
-Some rules are behaviour ports of [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (LGPL-3.0 upstream): `easyMaxLevelBeacon`, `fancyFakePlayerName` and the removed `enhancedWorldEater` concept. The implementations in this project are new code for 26.3; credit is noted in each rule section.
+`optimizedSpawning`, `easyPlaceNoBlockUpdate`, `easyPlaceNoBlockUpdateCondition` and `betterEasyPlaceProtocol` were ported from [Carpet IGNY Addition](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0). Easy Place adaptations (`igny` and `mixin.igny`) retain LGPL-3.0. License texts are in `META-INF/licenses/carpet-igny-addition/` in the JAR.
+
+Some rules are behaviour ports of [Carpet AMS Addition](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) (LGPL-3.0 upstream): `easyMaxLevelBeacon`, `fancyFakePlayerName` and the removed `enhancedWorldEater` concept. These AMS rules use new implementations for 26.3; credit is noted in each rule section.

@@ -49,12 +49,33 @@
     "ToolDurabilitySwapMixin",
     "ZombieOldXpFarmMixin",
     "ZombieVillagerMixin",
-    "ZombifiedPiglinOldXpFarmMixin"
+    "ZombifiedPiglinOldXpFarmMixin",
+    "SpawnStateAccessor",
+    "igny.BaseRailBlockMixin",
+    "igny.BeaconBlockEntityAccessor",
+    "igny.BlockItemMixin",
+    "igny.ComposterBlockMixin",
+    "igny.CopperBulbBlockMixin",
+    "igny.DetectorRailBlockMixin",
+    "igny.DiodeBlockMixin",
+    "igny.HopperBlockMixin",
+    "igny.LeverBlockMixin",
+    "igny.PistonBaseBlockMixin",
+    "igny.PlacementPacketMixin",
+    "igny.RepeaterBlockMixin",
+    "igny.SignBlockEntityMixin",
+    "igny.SilentDiodeBlockMixin",
+    "igny.SilentLevelMixin",
+    "igny.SilentLevelTicksMixin",
+    "igny.SilentNeighborUpdaterMixin",
+    "igny.SilentServerLevelMixin",
+    "igny.StandingAndWallBlockItemMixin"
   ],
   "client": [
     "AnvilScreenMixin",
     "StatsSidebarScaleMixin",
-    "TweakerooToolSwitchMixin"
+    "TweakerooToolSwitchMixin",
+    "igny.ClientEasyPlaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -6,6 +6,18 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    @Rule(categories = {"dan", "optimization"})
+    public static boolean optimizedSpawning = false;
+
+    @Rule(categories = {"dan", "survival", "feature"}, options = {"false", "simple", "true"}, strict = true)
+    public static String easyPlaceNoBlockUpdate = "false";
+
+    @Rule(categories = {"dan", "survival", "feature"}, options = {"always", "sneaking", "standing"}, strict = true)
+    public static String easyPlaceNoBlockUpdateCondition = "always";
+
+    @Rule(categories = {"dan", "client", "survival", "feature"})
+    public static boolean betterEasyPlaceProtocol = false;
+
     /** Allow selected enchantment pairs and anvil work costing 40 or more levels. */
     @Rule(categories = {"dan"})
     public static boolean enchantedEnchantment = false;

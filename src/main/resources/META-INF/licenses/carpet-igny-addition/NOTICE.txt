@@ -1,0 +1,5 @@
+Easy Place adaptations (com.haidan.carpetdan.igny and mixin.igny)
+Derived from Carpet IGNY Addition by its contributors, LGPL v3.
+https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition/tree/628ee658ac6c0e97bcfaead4f4484e0b174454c0
+Modified for Dan Addition, December 2026: 26.3 adapters, scoped updates,
+optional client integration and packet validation. These portions retain LGPL v3.

@@ -1,6 +1,7 @@
 package com.haidan.carpetdan.mixin;
 
 import com.haidan.carpetdan.SpawnRateControl;
+import com.haidan.carpetdan.CarpetDanSettings;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
@@ -23,6 +24,12 @@ public abstract class NaturalSpawnerGateMixin {
             NaturalSpawner.AfterSpawnCallback spawnCallback, CallbackInfo ci) {
         if (SpawnRateControl.blocksNaturalSpawning(category)) {
             ci.cancel();
+        } else if (CarpetDanSettings.optimizedSpawning) {
+            // 本刻已生成的生物会累加到同一 SpawnState，沿用原版及 Carpet 调整后的上限。
+            var state = level.getChunkSource().getLastSpawnState();
+            if (state != null && !((SpawnStateAccessor) state).carpetdan$canSpawn(category)) {
+                ci.cancel();
+            }
         }
     }
 }

@@ -1,5 +1,13 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.optimizedSpawning.name": "优化生物生成",
+  "carpet.rule.optimizedSpawning.desc": "本刻某类生物达到当前维度上限后，跳过该类后续区块的自然生成尝试。",
+  "carpet.rule.easyPlaceNoBlockUpdate.name": "轻松放置无方块更新",
+  "carpet.rule.easyPlaceNoBlockUpdate.desc": "simple 抑制邻居和形状更新，true 还抑制放置回调、计划刻和方块事件。仅对有协议标记的放置生效。",
+  "carpet.rule.easyPlaceNoBlockUpdateCondition.name": "轻松放置无方块更新触发条件",
+  "carpet.rule.easyPlaceNoBlockUpdateCondition.desc": "always 始终，sneaking 仅潜行，standing 仅非潜行。需启用 easyPlaceNoBlockUpdate。",
+  "carpet.rule.betterEasyPlaceProtocol.name": "更好的轻松放置协议",
+  "carpet.rule.betterEasyPlaceProtocol.desc": "扩展投影轻松放置的状态编码，支持铁轨、活塞、漏斗等。建议客户端和服务端同时安装。",
   "carpet.rule.enchantedEnchantment.name": "附魔增强",
   "carpet.rule.enchantedEnchantment.desc": "锋利、亡灵杀手和节肢杀手可共存，四种保护可共存，弓可同时拥有无限和经验修补。铁砧允许花费 40 级及以上，仍需适用的物品和足够的经验等级。",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "建筑高度外方块射线优化",

@@ -1,5 +1,13 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.optimizedSpawning.name": "Optimized spawning",
+  "carpet.rule.optimizedSpawning.desc": "Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick.",
+  "carpet.rule.easyPlaceNoBlockUpdate.name": "Easy Place without block updates",
+  "carpet.rule.easyPlaceNoBlockUpdate.desc": "For protocol placements, simple suppresses neighbor and shape updates. true also suppresses onPlace, scheduled ticks and block events.",
+  "carpet.rule.easyPlaceNoBlockUpdateCondition.name": "Easy Place update suppression condition",
+  "carpet.rule.easyPlaceNoBlockUpdateCondition.desc": "Apply easyPlaceNoBlockUpdate always, only while sneaking, or only while not sneaking (standing).",
+  "carpet.rule.betterEasyPlaceProtocol.name": "Better Easy Place protocol",
+  "carpet.rule.betterEasyPlaceProtocol.desc": "Extend Litematica Easy Place state encoding for rails, pistons, hoppers and more. Install on both sides for encoding and decoding.",
   "carpet.rule.enchantedEnchantment.name": "Expanded enchantment compatibility",
   "carpet.rule.enchantedEnchantment.desc": "Allows Sharpness, Smite and Bane of Arthropods together, all four Protection variants together, and Infinity with Mending. Anvils accept costs of 40 levels or more. Normal item restrictions and level costs still apply.",
   "carpet.rule.optimizedOutOfBoundsBlockRaycast.name": "Optimized out-of-bounds block raycast",
