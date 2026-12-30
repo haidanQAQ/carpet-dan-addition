@@ -40,6 +40,12 @@ public class CarpetDanAdditionExtension implements CarpetExtension {
                 CarpetDanAddition.LOGGER.warn("No carpet rules were registered by {}", CarpetDanAddition.MOD_NAME);
                 return;
             }
+            CarpetServer.settingsManager.registerRuleObserver((source, rule, value) -> {
+                if (source != null && "enhancedStonecutter".equals(rule.name())) {
+                    var players = source.getServer().getPlayerList();
+                    if (players != null && !players.getPlayers().isEmpty()) EnhancedStonecutter.sync(players);
+                }
+            });
             settingsRegistered = true;
             CarpetDanAddition.LOGGER.info("registered {} carpet rule(s)", added);
         }

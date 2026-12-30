@@ -44,6 +44,7 @@ See the [Wiki](wiki/Rules.md) for the full rule list, metadata, limitations and 
 | [usefulgoldencarrot](wiki/Rules.md#usefulgoldencarrot) | Eats golden carrots at full hunger for golden-apple effects and cures zombie villagers. |
 | [enhancedWorldEater](wiki/Rules.md#enhancedworldeater) | Lowers the blast resistance of selected high-resistance blocks for TNT explosions. |
 | [leashbreakLength](wiki/Rules.md#leashbreaklength) | Sets the lead snap distance; `12` passes through the entity's original distance and `0` only removes distance breaking. |
+| [enhancedStonecutter](wiki/Rules.md#enhancedstonecutter) | Change the oxidation stage of waxed copper or strip and restore logs, wood, stems, hyphae and bamboo blocks. |
 | [optimizedSpawning](wiki/Rules.md#optimizedspawning) | Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick. |
 | [easyPlaceNoBlockUpdate](wiki/Rules.md#easyplacenoblockupdate) | For protocol placements, simple suppresses neighbor and shape updates. true also suppresses onPlace, scheduled ticks and block events. |
 | [easyPlaceNoBlockUpdateCondition](wiki/Rules.md#easyplacenoblockupdatecondition) | Apply easyPlaceNoBlockUpdate always, only while sneaking, or only while not sneaking (standing). |

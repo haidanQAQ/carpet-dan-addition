@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.enhancedStonecutter.name": "增强切石机",
+  "carpet.rule.enhancedStonecutter.desc": "涂蜡铜制品可在同一形态的四个氧化阶段之间切换。原木、木头、菌柄、菌核及竹块可去皮或还原。每次消耗一个，产出一个。",
   "carpet.rule.optimizedSpawning.name": "优化生物生成",
   "carpet.rule.optimizedSpawning.desc": "本刻某类生物达到当前维度上限后，跳过该类后续区块的自然生成尝试。",
   "carpet.rule.easyPlaceNoBlockUpdate.name": "轻松放置无方块更新",

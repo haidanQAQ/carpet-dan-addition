@@ -6,6 +6,10 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    /** 切石机：涂蜡铜同形态切换氧化阶段，木材同种同形态双向去皮。 */
+    @Rule(categories = {"dan", "survival", "feature"})
+    public static boolean enhancedStonecutter = false;
+
     @Rule(categories = {"dan", "optimization"})
     public static boolean optimizedSpawning = false;
 

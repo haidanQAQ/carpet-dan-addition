@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.enhancedStonecutter.name": "Enhanced stonecutter",
+  "carpet.rule.enhancedStonecutter.desc": "Change the oxidation stage of waxed copper without changing its form, or strip and restore matching logs, wood, stems, hyphae and bamboo blocks. Each conversion is one for one.",
   "carpet.rule.optimizedSpawning.name": "Optimized spawning",
   "carpet.rule.optimizedSpawning.desc": "Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick.",
   "carpet.rule.easyPlaceNoBlockUpdate.name": "Easy Place without block updates",

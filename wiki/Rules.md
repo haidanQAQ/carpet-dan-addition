@@ -285,6 +285,24 @@ Sets the distance at which a lead snaps. `12` passes through the entity's origin
 - Options: `0`, `6`, `12`, `16`, `32`
 - Categories: `dan`
 
+## enhancedStonecutter
+
+Each added conversion consumes one item and produces one item. It preserves components such as custom names and copper chest contents.
+
+- **Waxed copper**: choose any of the three other oxidation stages within each of 15 waxed copper families. The item keeps its form and wax. Unwaxed copper is excluded.
+- **Wood**: strip or restore 25 matching pairs of logs, wood, stems, hyphae and bamboo blocks. No changes between species or between logs and bark-covered wood.
+
+Vanilla recipes remain available. Standard data pack recipes with matching input and output take priority. Vanilla recipe synchronization works without a client mod. Toggling the rule or running `/reload` while enabled closes open stonecutters and returns inputs using vanilla handling.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `false`, `true`
+- Categories: `dan`, `survival`, `feature`
+
+```text
+/carpet enhancedStonecutter true
+```
+
 ## optimizedSpawning
 
 Skip further natural spawn attempts for a mob category once it reaches the dimension cap during this tick.
