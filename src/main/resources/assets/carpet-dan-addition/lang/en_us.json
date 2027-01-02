@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.legacyStackableShulkerBoxes.name": "Legacy shulker box stacking",
+  "carpet.rule.legacyStackableShulkerBoxes.desc": "Requires Carpet stackableShulkerBoxes. Empty boxes merge only as drops. Left-click moves or swaps stacks, right-click places one in an empty slot. Hoppers collect intact stacks and transfer single boxes to separate slots.",
   "carpet.rule.enhancedStonecutter.name": "Enhanced stonecutter",
   "carpet.rule.enhancedStonecutter.desc": "Change the oxidation stage of waxed copper without changing its form, or strip and restore matching logs, wood, stems, hyphae and bamboo blocks. Each conversion is one for one.",
   "carpet.rule.optimizedSpawning.name": "Optimized spawning",

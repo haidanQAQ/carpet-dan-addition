@@ -1,5 +1,7 @@
 {
   "carpet.category.dan": "dan",
+  "carpet.rule.legacyStackableShulkerBoxes.name": "旧版空潜影盒堆叠",
+  "carpet.rule.legacyStackableShulkerBoxes.desc": "需启用 Carpet 的 stackableShulkerBoxes。空盒仅在地面合并。左键整组移动或交换，右键向空格放一个。漏斗整组吸入掉落物，向下游逐个分格输送。",
   "carpet.rule.enhancedStonecutter.name": "增强切石机",
   "carpet.rule.enhancedStonecutter.desc": "涂蜡铜制品可在同一形态的四个氧化阶段之间切换。原木、木头、菌柄、菌核及竹块可去皮或还原。每次消耗一个，产出一个。",
   "carpet.rule.optimizedSpawning.name": "优化生物生成",

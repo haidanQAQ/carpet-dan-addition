@@ -285,6 +285,26 @@ Bot run
 - Options: `0`、`6`、`12`、`16`、`32`
 - Categories: `dan`
 
+## legacyStackableShulkerBoxes
+
+旧版空潜影盒堆叠。需同时启用 Carpet 的 `stackableShulkerBoxes`。上限由 Carpet 控制，`true` 为 64，也可指定 2 至 64。只开启本规则没有效果。
+
+- 地面上颜色及组件相同的空盒可合并，超过上限的部分留在地上。装有物品的盒子不参与。
+- 玩家捡起时保留原有整组，不并入背包中的另一组。左键整组拿起或放入空格，右键向空格放一个。左键点击已有同款空盒的普通槽位时交换两组，右键不追加。Shift + 左键整组转移至可用空格。
+- 漏斗直接吸入地面掉落物时保留整组。从容器抽取或向下游输出时一次一个，每个占用独立空格；没有空格则保留在来源处。
+
+关闭本规则后恢复 Carpet 当前行为。建议双端安装，避免客户端预测与服务端不一致。降低 Carpet 上限或关闭 Carpet 主规则前，建议先拆开超过新上限的堆叠。
+
+- 类型: `Boolean`
+- 默认值: `false`
+- 选项: `false`, `true`
+- 分类: `dan`, `survival`, `feature`
+
+```text
+/carpet stackableShulkerBoxes true
+/carpet legacyStackableShulkerBoxes true
+```
+
 ## enhancedStonecutter
 
 增强切石机。新增的转换均为 1:1，保留物品自定义名称、铜箱内容等组件。

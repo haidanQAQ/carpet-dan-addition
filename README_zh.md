@@ -44,6 +44,7 @@
 | [usefulgoldencarrot](wiki/Rules_zh.md#usefulgoldencarrot) | 满饱食度也能吃金胡萝卜并获得金苹果效果，还可治疗僵尸村民。 |
 | [enhancedWorldEater](wiki/Rules_zh.md#enhancedworldeater) | 对 TNT 爆炸降低选定高抗性方块的爆炸抗性。 |
 | [leashbreakLength](wiki/Rules_zh.md#leashbreaklength) | 设置拴绳断裂距离；`12` 透传实体的原始距离，`0` 只免除距离断裂。 |
+| [legacyStackableShulkerBoxes](wiki/Rules_zh.md#legacystackableshulkerboxes) | 仅允许地上的空潜影盒合并。背包中整组移动或交换，漏斗整组吸入掉落物，逐个分格输送。 |
 | [enhancedStonecutter](wiki/Rules_zh.md#enhancedstonecutter) | 涂蜡铜制品切换氧化阶段，原木、木头、菌柄、菌核和竹块可去皮或还原。 |
 | [optimizedSpawning](wiki/Rules_zh.md#optimizedspawning) | 本刻某类生物达到当前维度上限后，跳过该类后续区块的自然生成尝试。 |
 | [easyPlaceNoBlockUpdate](wiki/Rules_zh.md#easyplacenoblockupdate) | simple 抑制邻居和形状更新，true 还抑制放置回调、计划刻和方块事件。仅对有协议标记的放置生效。 |

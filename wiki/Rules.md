@@ -285,6 +285,26 @@ Sets the distance at which a lead snaps. `12` passes through the entity's origin
 - Options: `0`, `6`, `12`, `16`, `32`
 - Categories: `dan`
 
+## legacyStackableShulkerBoxes
+
+Requires Carpet's `stackableShulkerBoxes`. Carpet sets the limit (`true` means 64, or use 2–64). This rule alone does not enable stacking.
+
+- Empty shulker boxes with matching color and components merge on the ground, leaving any excess in a separate stack. Filled boxes are excluded.
+- Pickup preserves each dropped stack. Left-click picks up or places a whole stack, or swaps it with an identical box stack in an ordinary slot. Right-click places one in an empty slot without adding to occupied stacks. Shift + left-click moves the stack into a free slot.
+- Hoppers collect dropped stacks intact. Transfers between containers move one box at a time into a separate slot. When no slot is available the box stays at the source.
+
+Disabling this rule restores Carpet behavior. Install on both sides for consistent click prediction. Split oversized stacks before lowering or disabling Carpet's stack limit.
+
+- Type: `Boolean`
+- Default: `false`
+- Options: `false`, `true`
+- Categories: `dan`, `survival`, `feature`
+
+```text
+/carpet stackableShulkerBoxes true
+/carpet legacyStackableShulkerBoxes true
+```
+
 ## enhancedStonecutter
 
 Each added conversion consumes one item and produces one item. It preserves components such as custom names and copper chest contents.

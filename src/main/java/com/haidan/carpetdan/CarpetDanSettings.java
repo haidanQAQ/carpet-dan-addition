@@ -6,6 +6,10 @@ import carpet.api.settings.Validator;
 import net.minecraft.commands.CommandSourceStack;
 
 public final class CarpetDanSettings {
+    /** Carpet 决定空潜影盒堆叠上限，本规则只允许地面掉落物合并。 */
+    @Rule(categories = {"dan", "survival", "feature"})
+    public static boolean legacyStackableShulkerBoxes = false;
+
     /** 切石机：涂蜡铜同形态切换氧化阶段，木材同种同形态双向去皮。 */
     @Rule(categories = {"dan", "survival", "feature"})
     public static boolean enhancedStonecutter = false;
